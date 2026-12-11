@@ -248,9 +248,13 @@
 
     <% if (tocHTML) { %>
     <aside class="post-aside">
-      <div class="post-aside__inner" data-toc>
+      <div class="post-aside__inner">
         <p class="post-aside__label"><%= __('post.toc') %></p>
-        <%- tocHTML %>
+        <div class="post-aside__wrap scroll-blur">
+          <div class="post-aside__scroll scroll-blur__scroller" data-toc>
+            <%- tocHTML %>
+          </div>
+        </div>
       </div>
     </aside>
     <% } %>

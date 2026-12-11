@@ -889,6 +889,7 @@
           ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option'],
           throwOnError: false
         });
+        initScrollBlur(article);
       })
       .catch(function () {
         /* Keep raw math text visible on CDN failure */
@@ -1735,7 +1736,7 @@
 
   function initTOC() {
     clearTOCLock();
-    var asideToc = $('.post-aside__inner > .toc');
+    var asideToc = $('.post-aside__inner .toc');
     window.cancelAnimationFrame(tocState.readyRaf);
     tocState.list = asideToc || null;
     tocState.indicator = null;
@@ -1815,7 +1816,7 @@
     if (scrollerLink) {
       var boxRect = scrollerBox.getBoundingClientRect();
       var linkRect = scrollerLink.getBoundingClientRect();
-      var pad = 10;
+      var pad = 38;
       var nextTop = scrollerBox.scrollTop;
       if (linkRect.top < boxRect.top + pad) {
         nextTop -= boxRect.top + pad - linkRect.top;
@@ -1826,6 +1827,58 @@
       if (Math.abs(nextTop - scrollerBox.scrollTop) > 1) {
         scrollerBox.scrollTo({ top: nextTop, behavior: reduceMotion ? 'auto' : 'smooth' });
       }
+    }
+  }
+
+  function bindScrollState(host, scroller, isHorizontal) {
+    if (!host || !scroller || host.getAttribute('data-scroll-blur-bound') === '1') return;
+    host.setAttribute('data-scroll-blur-bound', '1');
+    var rafId = 0;
+
+    function update() {
+      rafId = 0;
+      var pos = isHorizontal ? Math.abs(scroller.scrollLeft) : scroller.scrollTop;
+      var max = isHorizontal
+        ? (scroller.scrollWidth - scroller.clientWidth)
+        : (scroller.scrollHeight - scroller.clientHeight);
+      var hasOverflow = max > 2;
+      host.classList.toggle('has-scroll-start', hasOverflow && pos > 2);
+      host.classList.toggle('has-scroll-end', hasOverflow && (max - pos) > 2);
+    }
+
+    function schedule() {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(update);
+    }
+
+    scroller.addEventListener('scroll', schedule, { passive: true });
+    if (typeof window.ResizeObserver === 'function') {
+      var ro = new window.ResizeObserver(schedule);
+      ro.observe(scroller);
+    }
+    if (typeof window.MutationObserver === 'function') {
+      var mo = new window.MutationObserver(schedule);
+      mo.observe(scroller, { childList: true });
+    }
+    update();
+  }
+
+  function initScrollBlur(scope) {
+    var hasCSS = typeof CSS !== 'undefined' && typeof CSS.supports === 'function';
+    var supportsBlock = hasCSS && CSS.supports('animation-timeline', 'scroll()') && CSS.supports('timeline-scope', '--lume-scroll');
+    var supportsInline = hasCSS && CSS.supports('animation-timeline', 'scroll()');
+    if (supportsBlock && supportsInline) return;
+
+    if (!supportsBlock) {
+      $$('.scroll-blur', scope).forEach(function (wrap) {
+        bindScrollState(wrap, $('.scroll-blur__scroller', wrap), false);
+      });
+    }
+
+    if (!supportsInline) {
+      $$('.table-wrap, .code-block pre, .post-body .katex-display', scope).forEach(function (box) {
+        bindScrollState(box, box, true);
+      });
     }
   }
 
@@ -3165,6 +3218,7 @@
     initLightboxPage();
     syncTocDrawer();
     initTOC();
+    initScrollBlur(document);
     initComments();
     refreshScrollTargets();
     if (!options.skipNav) syncNav();
@@ -3318,6 +3372,7 @@
     initSearchOverlay();
     initLightboxGlobal();
     initTocDrawer();
+    initScrollBlur(document);
     initAnchorScroll();
     initHeroSnap();
     initRouter();

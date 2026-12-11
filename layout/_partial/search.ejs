@@ -41,7 +41,9 @@
       </div>
     </div>
 
-    <div class="search-results" id="search-overlay-results" data-search-results role="listbox" aria-label="<%= __('search.title') %>"></div>
+    <div class="search-results__wrap scroll-blur">
+      <div class="search-results scroll-blur__scroller" id="search-overlay-results" data-search-results role="listbox" aria-label="<%= __('search.title') %>"></div>
+    </div>
 
     <div class="search-dialog__foot">
       <span><kbd>/</kbd> <%= __('search.shortcut') %></span>

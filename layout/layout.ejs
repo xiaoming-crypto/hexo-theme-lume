@@ -130,7 +130,9 @@
         <span class="toc-drawer__title" id="toc-drawer-title"><%= __('post.toc') %></span>
         <button class="toc-drawer__close" type="button" data-toc-drawer-close aria-label="<%= __('nav.close') %>">×</button>
       </div>
-      <div class="toc-drawer__body" data-toc data-toc-drawer-body></div>
+      <div class="toc-drawer__wrap scroll-blur">
+        <div class="toc-drawer__body scroll-blur__scroller" data-toc data-toc-drawer-body></div>
+      </div>
     </div>
   </dialog>
 
