@@ -15,32 +15,55 @@
   const total = site.posts ? site.posts.length : 0;
 %>
 <section class="archive">
-  <header class="page-head">
-    <p class="eyebrow">Archive</p>
-    <h1><%= heading %></h1>
-    <p class="page-head__meta"><%= __('stats.postsCount', total) %><%= page.total > 1 ? ' · ' + __('home.pageOf', page.current, page.total) : '' %></p>
+  <header class="page-head page-head--split">
+    <div class="page-head__main">
+      <% if (page.year) { %>
+      <nav class="breadcrumb" aria-label="<%= __('a11y.breadcrumb') %>">
+        <ol>
+          <li><a href="<%= url_for('/archives/') %>"><%= __('archive.title') %></a></li>
+          <li><a href="<%= url_for(page.path || '') %>" aria-current="page"><%= heading %></a></li>
+        </ol>
+      </nav>
+      <% } %>
+      <div class="page-head__title-row">
+        <h1><%= heading %></h1>
+        <span class="page-head__count"><%= __('stats.postsCount', total) %></span>
+      </div>
+      <% if (page.total > 1) { %>
+        <p class="page-head__meta"><%= __('home.pageOf', page.current, page.total) %></p>
+      <% } %>
+    </div>
+
+    <%- partial('_partial/library-nav', { active: 'archive' }) %>
   </header>
 
   <div class="archive__list">
-    <% years.forEach(function (year, yearIndex) { %>
+    <% years.forEach(function (year) { %>
       <section class="archive-year" data-reveal>
-        <h2 class="archive-year__num" aria-label="<%= year %>"><%= year %></h2>
+        <div class="archive-year__rail">
+          <h2 class="archive-year__num" aria-label="<%= year %>"><%= year %></h2>
+          <span class="archive-year__count"><%= __('stats.postsShort', groups[year].length) %></span>
+        </div>
         <ul class="archive-year__posts">
-          <% groups[year].forEach(function (post, index) { %>
-            <li class="archive-item" data-reveal style="--i: <%= Math.min(index, 8) %>">
-              <a href="<%= url_for(post.path) %>">
-                <time datetime="<%= date_xml(post.date) %>"><%= date(post.date, 'MM-DD') %></time>
+          <% groups[year].forEach(function (post) { %>
+            <% const minutes = lume_reading_time(post.content); %>
+            <li class="archive-item">
+              <a class="archive-item__link" href="<%= url_for(post.path) %>">
+                <time class="archive-item__date" datetime="<%= date_xml(post.date) %>"><%= date(post.date, 'MM-DD') %></time>
                 <span class="archive-item__title"><%= post.title %></span>
-                <% if (post.categories && post.categories.length) { %>
-                  <span class="archive-item__cat"><%= post.categories.first().name %></span>
-                <% } %>
-                <span class="archive-item__arrow" aria-hidden="true">↗</span>
+                <span class="archive-item__meta">
+                  <% if (post.categories && post.categories.length) { %>
+                    <span class="archive-item__cat"><%= post.categories.first().name %></span>
+                  <% } %>
+                  <span class="archive-item__read"><%= minutes %> <%= __('post.minutes') %></span>
+                  <span class="archive-item__arrow" aria-hidden="true">›</span>
+                </span>
               </a>
             </li>
-          <% }) %>
+          <% }); %>
         </ul>
       </section>
-    <% }) %>
+    <% }); %>
   </div>
 
   <%- partial('_partial/pagination') %>

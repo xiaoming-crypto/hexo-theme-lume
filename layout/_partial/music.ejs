@@ -11,62 +11,118 @@
          data-label-loading="<%= __('music.loading') %>"
          data-label-error="<%= __('music.error') %>"
          data-label-retry="<%= __('music.retry') %>"
-         data-label-tracks="<%= __('music.tracks') %>">
-  <header class="music-hero" data-reveal>
-    <div class="music-hero__copy">
-      <p class="eyebrow"><%- lume_icon('headphones') %> <%= __('music.title') %></p>
-      <h1><%= __('music.heroTitle') %></h1>
-      <p><%= __('music.intro') %></p>
-      <% if (m.playlistUrl) { %>
-        <a class="btn btn--ghost" href="<%= m.playlistUrl %>" target="_blank" rel="noopener noreferrer"><%= __('music.openPlaylist') %> <span aria-hidden="true">↗</span></a>
-      <% } %>
+         data-label-tracks="<%= __('music.tracks') %>"
+         data-label-subtitle="<%= __('music.title') %>"
+         data-label-lyrics-loading="<%= __('music.lyricsLoading') %>"
+         data-label-lyrics-empty="<%= __('music.lyricsEmpty') %>">
+  <header class="music-header" data-reveal>
+    <div class="music-header__copy">
+      <div class="music-header__title-row">
+        <h1><%= (typeof page !== 'undefined' && page && page.title) ? page.title : __('music.title') %></h1>
+      </div>
+      <p class="music-header__intro"><%= __('music.intro') %></p>
     </div>
-    <div class="music-hero__disc" aria-hidden="true">
-      <span class="music-hero__vinyl"><i></i></span>
-      <img data-music-disc alt="" width="96" height="96">
-    </div>
+    <% if (m.playlistUrl) { %>
+      <a class="music-header__ext" href="<%= m.playlistUrl %>" target="_blank" rel="noopener noreferrer">
+        <%- lume_icon('headphones') %>
+        <span><%= __('music.openPlaylist') %></span>
+        <span class="music-header__ext-arrow" aria-hidden="true">↗</span>
+      </a>
+    <% } %>
   </header>
 
   <div class="music-grid">
     <div class="music-now" data-reveal>
-      <div class="music-now__cover">
-        <img data-page-music-cover alt="" width="220" height="220">
-        <span class="music-now__badge"><%= __('music.now') %></span>
+      <div class="music-now__art">
+        <div class="music-now__cover">
+          <svg class="music-now__placeholder" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M9 17.5a2.5 2.5 0 1 1-1.5-2.3V6.8a1.2 1.2 0 0 1 .93-1.17l8.5-2A1.2 1.2 0 0 1 18.4 4.8v9.7a2.5 2.5 0 1 1-1.5-2.3V7.3l-7.9 1.85v8.35Z" fill="currentColor"/>
+          </svg>
+          <img data-page-music-cover alt="" width="400" height="400">
+        </div>
       </div>
+
       <div class="music-now__info">
         <strong data-page-music-title><%= __('music.loading') %></strong>
         <span data-page-music-artist></span>
       </div>
-      <div class="music-now__bar">
-        <input type="range" min="0" max="1000" value="0" step="1" data-music-progress aria-label="<%= __('music.now') %>">
-        <span data-music-time>0:00 / 0:00</span>
+
+      <div class="music-now__bar music-scrubber">
+        <input class="music-slider" type="range" min="0" max="1000" value="0" step="1" data-music-progress aria-label="<%= __('music.progress') %>">
+        <div class="music-scrubber__times">
+          <span data-music-current>0:00</span>
+          <span data-music-duration>0:00</span>
+        </div>
       </div>
+
       <div class="music-now__controls">
         <button type="button" data-music-prev aria-label="<%= __('music.prev') %>">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 6l-9 6 9 6V6Z"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <rect x="4" y="5.5" width="2.2" height="13" rx="1.1"/>
+            <path d="M19.5 6.8a1.2 1.2 0 0 0-1.85-1L8.1 11a1.2 1.2 0 0 0 0 2l9.55 5.2a1.2 1.2 0 0 0 1.85-1V6.8Z"/>
+          </svg>
         </button>
-        <button class="music-now__play" type="button" data-music-play aria-label="<%= __('music.play') %>">
-          <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
-          <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h3v14H8zM13 5h3v14h-3z"/></svg>
+        <button class="music-now__play" type="button" data-music-play aria-label="<%= __('music.play') %>" aria-pressed="false">
+          <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M8.2 5.4a1.2 1.2 0 0 1 1.82-1.02l10.2 6.2a1.2 1.2 0 0 1 0 2.04l-10.2 6.2A1.2 1.2 0 0 1 8.2 17.8V5.4Z"/>
+          </svg>
+          <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <rect x="6.5" y="5" width="3.8" height="14" rx="1.2"/>
+            <rect x="13.7" y="5" width="3.8" height="14" rx="1.2"/>
+          </svg>
         </button>
         <button type="button" data-music-next aria-label="<%= __('music.next') %>">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 6l9 6-9 6V6Z"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <rect x="17.8" y="5.5" width="2.2" height="13" rx="1.1"/>
+            <path d="M4.5 6.8a1.2 1.2 0 0 1 1.85-1l9.55 5.2a1.2 1.2 0 0 1 0 2l-9.55 5.2a1.2 1.2 0 0 1-1.85-1V6.8Z"/>
+          </svg>
         </button>
+      </div>
+
+      <div class="music-now__vol music-vol">
+        <svg class="music-vol__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M11 6.2 7.2 9.4H4.5a1 1 0 0 0-1 1v3.2a1 1 0 0 0 1 1h2.7l3.8 3.2a.8.8 0 0 0 1.3-.62V6.82a.8.8 0 0 0-1.3-.62Z" fill="currentColor"/>
+          <path d="M15.4 9.6a3.8 3.8 0 0 1 0 4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <input class="music-slider music-slider--vol" type="range" min="0" max="100" value="70" step="1" data-music-volume aria-label="<%= __('music.volume') %>">
+        <svg class="music-vol__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M10.5 6.2 6.7 9.4H4a1 1 0 0 0-1 1v3.2a1 1 0 0 0 1 1h2.7l3.8 3.2a.8.8 0 0 0 1.3-.62V6.82a.8.8 0 0 0-1.3-.62Z" fill="currentColor"/>
+          <path d="M14.8 9.2a4.3 4.3 0 0 1 0 5.6M17.6 6.8a7.6 7.6 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
       </div>
     </div>
 
     <div class="music-list-card" data-reveal style="--i: 2">
       <header class="music-list-card__head">
-        <h2><%= __('music.playlist') %> <span data-music-count>—</span></h2>
-        <button class="music-list__toggle" type="button" data-music-list-toggle data-label-expand="<%= __('music.expandList') %>" data-label-collapse="<%= __('music.collapseList') %>" aria-expanded="false" aria-controls="music-list-body">
+        <div class="music-tabs" data-music-tabs role="tablist" aria-label="<%= __('music.lyricsTab') %>">
+          <span class="music-tabs__pill" data-music-tabs-pill aria-hidden="true"></span>
+          <button class="music-tabs__btn is-active" id="music-tab-playlist" type="button" role="tab" aria-selected="true" aria-controls="music-list-body" tabindex="0" data-music-tab="playlist">
+            <span><%= __('music.playlist') %></span>
+            <span class="music-tabs__count" data-music-count>—</span>
+          </button>
+          <button class="music-tabs__btn" id="music-tab-lyrics" type="button" role="tab" aria-selected="false" aria-controls="music-lyrics-body" tabindex="-1" data-music-tab="lyrics">
+            <span><%= __('music.lyrics') %></span>
+          </button>
+        </div>
+        <button class="music-list__toggle" type="button" data-music-list-toggle
+                data-label-expand="<%= __('music.expandList') %>"
+                data-label-collapse="<%= __('music.collapseList') %>"
+                aria-expanded="false" aria-controls="music-card-stage">
           <span data-music-list-toggle-label><%= __('music.expandList') %></span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
         </button>
       </header>
-      <div class="music-list__body scroll-blur" id="music-list-body">
-        <ol class="music-list scroll-blur__scroller" data-music-list>
-          <li class="music-list__empty"><%= __('music.loading') %></li>
-        </ol>
+      <div class="music-card__stage" id="music-card-stage" data-music-stage>
+        <div class="music-list__body scroll-blur is-active" id="music-list-body" data-music-panel="playlist" role="tabpanel" aria-labelledby="music-tab-playlist" aria-hidden="false">
+          <ol class="music-list scroll-blur__scroller" data-music-list>
+            <li class="music-list__empty"><%= __('music.loading') %></li>
+          </ol>
+        </div>
+        <div class="music-lyrics__body scroll-blur" id="music-lyrics-body" data-music-panel="lyrics" role="tabpanel" aria-labelledby="music-tab-lyrics" aria-hidden="true" inert>
+          <div class="music-lyrics scroll-blur__scroller" data-music-lyrics>
+            <p class="music-lyrics__status"><%= __('music.lyricsLoading') %></p>
+          </div>
+        </div>
       </div>
     </div>
   </div>

@@ -33,11 +33,13 @@
         </div>
         <div class="search-suggest__tags" data-search-recent-list></div>
       </div>
-      <span class="search-suggest__label"><%= __('search.popular') %></span>
-      <div class="search-suggest__tags">
-        <% hotTags.forEach(function (tag) { %>
-          <button type="button" data-search-suggest="<%= tag.name %>"><%= tag.name %></button>
-        <% }) %>
+      <div class="search-popular">
+        <span class="search-suggest__label"><%= __('search.popular') %></span>
+        <div class="search-suggest__tags">
+          <% hotTags.forEach(function (tag) { %>
+            <button type="button" data-search-suggest="<%= tag.name %>"><%= tag.name %></button>
+          <% }) %>
+        </div>
       </div>
     </div>
 

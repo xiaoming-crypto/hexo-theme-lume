@@ -22,6 +22,13 @@ a11y:
   tags: Post tags
   pagination: Pagination
 
+intro:
+  label: Site opening animation
+  skip: Click anywhere or press Esc to skip
+  soundOn: Enable sound
+  soundOff: Mute
+  soundUnlock: Tap for intro sound
+
 theme:
   dark: Switched to dark mode
   light: Switched to light mode
@@ -125,6 +132,7 @@ archive:
   count: Total
   year: "%s"
   yearMonth: "%s / %s"
+  libraryNav: Library navigation
 
 categories:
   title: Categories
@@ -136,8 +144,13 @@ tags:
 
 about:
   eyebrow: About
-  status: Slowly filling up this digital scrapbook
+  status: Writing & building in public
   paper: About me
+  skills: Skills
+  snapshot: At a glance
+  since: Since
+  browsePosts: Browse posts
+  connect: Connect
 
 music:
   title: Music
@@ -153,27 +166,32 @@ music:
   prev: Previous
   next: Next
   volume: Volume
+  progress: Playback progress
   loading: Loading playlist…
   error: Playlist is unavailable right now.
   retry: Reload
   playlist: Full playlist
+  lyrics: Lyrics
+  lyricsLoading: Loading lyrics…
+  lyricsEmpty: No lyrics available
+  lyricsTab: Switch between playlist and lyrics
   capsule: Play something
 
 friends:
   title: Friends
   intro: Neighbours on the internet, all interesting people.
-  fishing: Go fishing
-  fishingIntro: Cast a line into the friends' pond and reel in a random good read.
-  cast: Cast
-  casting: Casting…
-  got: You caught
-  empty: The pond is quiet today
-  feed: Friend feed
+  fishing: Serendipity
+  fishingIntro: Discover a random post from friends across the web.
+  cast: Discover
+  casting: Exploring…
+  got: Found for you
+  empty: No new posts found right now
+  feed: Friends' updates
   refresh: Shuffle
   count: friends
   recommend: Recommended
   visit: Visit
-  loading: Fishing for new posts…
+  loading: Loading recent posts from friends…
 
 ctx:
   label: Quick menu
@@ -195,6 +213,10 @@ error:
 
 footer:
   toTop: Back to top
-  note: Stay curious, keep building.
+  note: Always curious, always crafting.
   explore: Explore
   elsewhere: Elsewhere
+  more: More
+  copyright: Copyright
+  privacy: Privacy
+  sitemap: Sitemap

@@ -22,6 +22,13 @@ a11y:
   tags: 文章标签
   pagination: 分页
 
+intro:
+  label: 站点开屏动画
+  skip: 点击任意处或按 Esc 跳过
+  soundOn: 开启音效
+  soundOff: 静音
+  soundUnlock: 轻点开启开屏音效
+
 theme:
   dark: 已切换为深色模式
   light: 已切换为浅色模式
@@ -125,6 +132,7 @@ archive:
   count: 共
   year: "%s 年"
   yearMonth: "%s 年 %s 月"
+  libraryNav: 文章目录导航
 
 categories:
   title: 分类
@@ -136,8 +144,13 @@ tags:
 
 about:
   eyebrow: 关于
-  status: 正在慢慢更新这本数字手账
+  status: 持续记录技术与创作
   paper: 关于我
+  skills: 技能与方向
+  snapshot: 站点概览
+  since: 始于
+  browsePosts: 阅读文章
+  connect: 保持联系
 
 music:
   title: 音乐
@@ -153,27 +166,32 @@ music:
   prev: 上一首
   next: 下一首
   volume: 音量
+  progress: 播放进度
   loading: 歌单加载中…
   error: 歌单暂时加载失败，稍后再试。
   retry: 重新加载
   playlist: 全部歌单
+  lyrics: 歌词
+  lyricsLoading: 歌词加载中…
+  lyricsEmpty: 暂无歌词或纯音乐
+  lyricsTab: 切换歌单与歌词
   capsule: 听点歌
 
 friends:
   title: 友链
   intro: 互联网上的邻居们，都是有趣的人。
-  fishing: 钓鱼
-  fishingIntro: 在友链的鱼塘里，随机捞一篇好文章。
-  cast: 抛竿
-  casting: 抛竿中…
-  got: 钓到了
-  empty: 今日鱼塘有点安静
-  feed: 友链朋友圈
+  fishing: 随机漫游
+  fishingIntro: 从友邻站点中随机发现一篇值得一读的好文章。
+  cast: 随机发现
+  casting: 探索中…
+  got: 为你找到
+  empty: 暂时没有发现新文章
+  feed: 友邻动态
   refresh: 换一批
   count: 位朋友
   recommend: 推荐
   visit: 去看看
-  loading: 正在打捞小伙伴们的新文章…
+  loading: 正在加载友邻最新文章…
 
 ctx:
   label: 快捷菜单
@@ -195,6 +213,10 @@ error:
 
 footer:
   toTop: 回到顶部
-  note: 保持好奇，继续建造。
+  note: 探索未止，记录常新。
   explore: 逛一逛
   elsewhere: 在这里
+  more: 更多
+  copyright: 版权说明
+  privacy: 隐私政策
+  sitemap: 站点地图

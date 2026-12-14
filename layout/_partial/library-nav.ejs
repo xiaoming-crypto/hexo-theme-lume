@@ -1,0 +1,32 @@
+<%
+  const currentKey = typeof active === 'string' ? active : '';
+  const items = [
+    {
+      key: 'archive',
+      label: __('archive.title'),
+      href: url_for('/archives/'),
+      count: site.posts ? site.posts.length : 0
+    },
+    {
+      key: 'categories',
+      label: __('categories.title'),
+      href: url_for('/categories/'),
+      count: site.categories ? site.categories.length : 0
+    },
+    {
+      key: 'tags',
+      label: __('tags.title'),
+      href: url_for('/tags/'),
+      count: site.tags ? site.tags.length : 0
+    }
+  ];
+%>
+<nav class="library-nav" aria-label="<%= __('archive.libraryNav') %>">
+  <% items.forEach(function (item) { %>
+    <% const isActive = currentKey === item.key; %>
+    <a class="library-nav__item<%= isActive ? ' is-active' : '' %>" href="<%= item.href %>"<% if (isActive) { %> aria-current="page"<% } %>>
+      <span><%= item.label %></span>
+      <span class="library-nav__count"><%= item.count %></span>
+    </a>
+  <% }); %>
+</nav>

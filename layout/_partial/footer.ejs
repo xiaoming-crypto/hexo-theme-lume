@@ -1,6 +1,10 @@
 <%
   const f = theme.footer || {};
   const social = theme.social || [];
+  const brand = theme.brand || {};
+  const brandLogo = brand.logo || '';
+  const brandLogoSrc = brandLogo ? (brandLogo.indexOf('http') === 0 ? brandLogo : url_for(brandLogo)) : '';
+  const brandMark = brand.mark || (config.author ? String(config.author).slice(0, 1) : (config.title || 'L').slice(0, 1));
   const posts = site.posts.toArray ? site.posts.toArray() : (site.posts.data || []);
   const pages = site.pages && site.pages.toArray ? site.pages.toArray() : (site.pages && site.pages.data ? site.pages.data : []);
   const hasPage = function (typeName, slug) {
@@ -27,63 +31,129 @@
       exploreLinks.push({ label: __('nav.about'), path: '/about/' });
     }
   }
+  const exploreClean = exploreLinks.map(function (item) { return String(item.path || '').replace(/\/+$/, ''); });
+  const socialClean = social.map(function (item) { return String((item && item.url) || '').replace(/\/+$/, ''); });
+  const hasElsewhere = function (p) {
+    const clean = String(p || '').replace(/\/+$/, '');
+    return exploreClean.indexOf(clean) !== -1 || socialClean.indexOf(clean) !== -1;
+  };
+  const moreLinks = [];
+  if (hasPage('about', 'about') && !hasElsewhere('/about')) {
+    moreLinks.push({ label: __('nav.about'), path: '/about/' });
+  }
+  if (hasPage('copyright', 'copyright') && !hasElsewhere('/copyright')) {
+    moreLinks.push({ label: __('footer.copyright'), path: '/copyright/' });
+  }
+  if (hasPage('privacy', 'privacy') && !hasElsewhere('/privacy')) {
+    moreLinks.push({ label: __('footer.privacy'), path: '/privacy/' });
+  }
+  if (theme.rss && !hasElsewhere(theme.rss)) {
+    moreLinks.push({ label: 'RSS', path: theme.rss });
+  }
+  if (config.sitemap && config.sitemap.path) {
+    moreLinks.push({ label: __('footer.sitemap'), path: '/' + String(config.sitemap.path).replace(/^\/+/, '') });
+  }
+  if (theme.travelling && theme.travelling.enable) {
+    moreLinks.push({ label: __('a11y.travelling'), path: theme.travelling.url || 'https://www.travellings.cn/go.html' });
+  }
+
   const years = posts.map(function (p) { return p.date.format('YYYY'); }).sort();
   const since = f.since || (years.length ? years[0] : '');
   const now = new Date().getFullYear();
   const range = since && String(since) !== String(now) ? since + '–' + now : String(now);
   const icp = f.icp || {};
   const police = f.police || {};
+  const hasGroups = !!(exploreLinks.length || social.length || moreLinks.length);
 %>
 <footer class="site-footer" id="site-footer">
-  <div class="footer__doodle" aria-hidden="true">
-    <svg viewBox="0 0 1200 28" preserveAspectRatio="none"><path d="M0 18c60-18 120 18 180 0s120-18 180 0 120 18 180 0 120-18 180 0 120 18 180 0 120-18 180 0" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-  </div>
-  <div class="footer__inner">
-    <div class="footer__intro">
-      <div class="footer__brand">
-        <div>
-          <strong><%= config.title %></strong>
-          <p><%= f.note || config.description || __('footer.note') %></p>
+  <div class="footer__wrap">
+    <div class="footer__main">
+      <div class="footer__brand-block">
+        <div class="footer__brand-row">
+          <a class="footer__brand-link" href="<%= url_for('/') %>">
+            <% if (brandLogoSrc) { %>
+              <span class="footer__logo"><img src="<%= brandLogoSrc %>" alt="" width="24" height="24" loading="lazy" decoding="async"></span>
+            <% } else { %>
+              <span class="footer__mark" aria-hidden="true"><%= brandMark %></span>
+            <% } %>
+            <strong><%= config.title %></strong>
+          </a>
+          <p class="footer__statement"><%= f.note || config.description || __('footer.note') %></p>
+        </div>
+        <div class="footer__stats">
+          <span><b><%= site.posts.length %></b> <%= __('stats.posts') %></span>
+          <span><b><%= site.categories.length %></b> <%= __('stats.categories') %></span>
+          <span><b><%= site.tags.length %></b> <%= __('stats.tags') %></span>
         </div>
       </div>
 
-      <div class="footer__stats">
-        <span><b><%= site.posts.length %></b> <%= __('stats.posts') %></span>
-        <span><b><%= site.categories.length %></b> <%= __('stats.categories') %></span>
-        <span><b><%= site.tags.length %></b> <%= __('stats.tags') %></span>
-      </div>
-    </div>
+      <% if (hasGroups) { %>
+      <div class="footer__groups">
+        <% if (exploreLinks.length) { %>
+        <div class="footer__group">
+          <span class="footer__group-label"><%= __('footer.explore') %></span>
+          <ul class="footer__list">
+            <% exploreLinks.forEach(function (item) { %>
+              <% const isExternal = /^(https?:)?\/\//i.test(String(item.path || '')) || String(item.path || '').indexOf('mailto:') === 0; %>
+              <li>
+                <a href="<%= isExternal ? item.path : url_for(item.path) %>"<% if (isExternal) { %> target="_blank" rel="noopener noreferrer"<% } %>>
+                  <span><%= item.label %></span>
+                  <% if (isExternal) { %><span class="footer__ext" aria-hidden="true">↗</span><% } %>
+                </a>
+              </li>
+            <% }); %>
+          </ul>
+        </div>
+        <% } %>
 
-    <div class="footer__cols">
-      <% if (exploreLinks.length) { %>
-      <div class="footer__col">
-        <h3><%= __('footer.explore') %></h3>
-        <% exploreLinks.forEach(function (item) { %>
-          <% const isExternal = /^(https?:)?\/\//i.test(String(item.path || '')) || String(item.path || '').indexOf('mailto:') === 0; %>
-          <a href="<%= isExternal ? item.path : url_for(item.path) %>"<% if (isExternal) { %> target="_blank" rel="noopener noreferrer"<% } %>><%= item.label %></a>
-        <% }); %>
+        <% if (social.length) { %>
+        <div class="footer__group">
+          <span class="footer__group-label"><%= __('footer.elsewhere') %></span>
+          <ul class="footer__list">
+            <% social.forEach(function (item) { %>
+              <% const isExternal = /^(https?:)?\/\//i.test(String(item.url || '')); %>
+              <% const isMail = String(item.url || '').indexOf('mailto:') === 0; %>
+              <li>
+                <a href="<%= (isExternal || isMail) ? item.url : url_for(item.url) %>"<% if (isExternal) { %> target="_blank" rel="noopener noreferrer"<% } %>>
+                  <span><%= item.name %></span>
+                  <% if (isExternal) { %><span class="footer__ext" aria-hidden="true">↗</span><% } %>
+                </a>
+              </li>
+            <% }); %>
+          </ul>
+        </div>
+        <% } %>
+
+        <% if (moreLinks.length) { %>
+        <div class="footer__group">
+          <span class="footer__group-label"><%= __('footer.more') %></span>
+          <ul class="footer__list">
+            <% moreLinks.forEach(function (item) { %>
+              <% const isExternal = /^(https?:)?\/\//i.test(String(item.path || '')) || String(item.path || '').indexOf('mailto:') === 0; %>
+              <li>
+                <a href="<%= isExternal ? item.path : url_for(item.path) %>"<% if (isExternal) { %> target="_blank" rel="noopener noreferrer"<% } %>>
+                  <span><%= item.label %></span>
+                  <% if (isExternal) { %><span class="footer__ext" aria-hidden="true">↗</span><% } %>
+                </a>
+              </li>
+            <% }); %>
+          </ul>
+        </div>
+        <% } %>
       </div>
       <% } %>
-      <div class="footer__col">
-        <h3><%= __('footer.elsewhere') %></h3>
-        <% social.forEach(function (item) { %>
-          <% const isExternal = /^https?:\/\//i.test(String(item.url || '')); %>
-          <a href="<%= item.url %>"<% if (isExternal) { %> target="_blank" rel="noopener noreferrer"<% } %>><%= item.name %></a>
-        <% }); %>
-        <% if (theme.rss) { %><a href="<%= url_for(theme.rss) %>">RSS</a><% } %>
-      </div>
     </div>
-  </div>
 
-  <div class="footer__bottom">
-    <div class="footer__legal">
-      <span>© <%= range %> <%= config.author || config.title %></span>
-      <% if (icp.text) { %><a data-footer-icp href="<%= icp.link || 'https://beian.miit.gov.cn/' %>" target="_blank" rel="noopener noreferrer"><%= icp.text %></a><% } %>
-      <% if (police.text) { %><a href="<%= police.link || '#' %>" target="_blank" rel="noopener noreferrer"><%= police.text %></a><% } %>
-    </div>
-    <div class="footer__meta">
-      <% if (f.poweredBy !== false) { %><span>Powered by <a href="https://hexo.io/" target="_blank" rel="noopener noreferrer">Hexo</a> · <a href="https://github.com/xiaoming-crypto/hexo-theme-lume" target="_blank" rel="noopener noreferrer">Lume</a></span><% } %>
-      <% if (f.license) { %><span class="footer__license"><%= f.license %></span><% } %>
+    <div class="footer__bottom">
+      <div class="footer__legal">
+        <span>© <%= range %> <%= config.author || config.title %></span>
+        <% if (icp.text) { %><a data-footer-icp href="<%= icp.link || 'https://beian.miit.gov.cn/' %>" target="_blank" rel="noopener noreferrer"><%= icp.text %></a><% } %>
+        <% if (police.text) { %><a href="<%= police.link || '#' %>" target="_blank" rel="noopener noreferrer"><%= police.text %></a><% } %>
+      </div>
+      <div class="footer__meta">
+        <% if (f.poweredBy !== false) { %><span>Powered by <a href="https://hexo.io/" target="_blank" rel="noopener noreferrer">Hexo</a> · <a href="https://github.com/xiaoming-crypto/hexo-theme-lume" target="_blank" rel="noopener noreferrer">Lume</a></span><% } %>
+        <% if (f.license) { %><span class="footer__license"><%= f.license %></span><% } %>
+      </div>
     </div>
   </div>
 </footer>

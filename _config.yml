@@ -1,5 +1,5 @@
 # ===============================================================
-# Lume — a playful, sticker-scrapbook theme for Hexo
+# Lume — an Apple Fluid Editorial theme for Hexo
 # ---------------------------------------------------------------
 # 该文件是主题默认配置。请在站点根目录创建 _config.lume.yml 覆盖，
 # 不要直接修改 themes/lume/_config.yml，以便日后升级主题。
@@ -10,14 +10,14 @@
 # 用户在页面上的手动切换会保存在浏览器本地。
 scheme: auto
 
-# 品牌主色（取自站点 logo 的橙色）。深色模式使用 accentDark。
-accent: "#f5822a"
-accentDark: "#ffa45c"
+# 品牌主色。深色模式使用 accentDark。
+accent: "#0071e3"
+accentDark: "#2997ff"
 
 # 颜色相关设置
 color:
   # 文本选中色
-  textSelection: "#ffd166"
+  textSelection: "#cde4ff"
   # 文章主色调：读取封面图片颜色，驱动当前文章的强调色
   mainTone:
     # 需要自建颜色提取服务后开启，并把地址填到 api
@@ -151,18 +151,10 @@ friends:
   pageSize: 12
   # 钓鱼玩法
   fishing: true
-  # 钓鱼文案
-  tips:
-    - 钓到了绝世好文！
-    - 在河边打了个喷嚏，吓跑了
-    - 你和小伙伴抢夺着
-    - 你击败了巨龙，在巢穴中发现了
-    - 挖掘秦始皇坟时找到了
-    - 在路边闲逛的时候随手买了一个
-    - 从图书馆顶层的隐秘角落里发现了闪着金光的
-    - 外星人降临地球学习地球文化，落地时被你塞了
-    - 科考队在南极大陆发现了被冰封的
-    - 今日双色球中了两千万，预测全靠
+  # 随机发现附加文案（留空则使用默认提示语；可填入多条字符串覆盖）
+  # tips:
+  #   - 为你找到：
+  tips: []
 
 # 开往
 travelling:
@@ -272,6 +264,9 @@ contextMenu:
 
 # 动效开关。无论开关如何，prefers-reduced-motion 始终优先。
 motion:
+  # 首次访问与 Ctrl+F5 强制刷新时的电影级开屏动画与合成音效（普通刷新与页内跳转不重复播放）
+  intro: true
+  introSound: true
   pageTransitions: true
   # 渐进增强 View Transitions API（不支持或开启减弱动态效果时自动回退）
   viewTransitions: true
@@ -279,8 +274,8 @@ motion:
   heroParallax: true
   heroSnap: false
   peek: true
-  themeRipple: true
+  themeRipple: false
   # 鼠标点击时的小纸屑/星星
-  confetti: true
+  confetti: false
   # celebrate 仅在庆祝动作（钓鱼、复制代码、打开打赏）触发 / all 全站点击 / off 关闭
-  confettiScope: celebrate
+  confettiScope: off

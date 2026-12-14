@@ -1,6 +1,36 @@
 # Changelog
 
-Lume 的版本号按对话轮次递增：每完成一轮迭代，次版本号 +1（`0.x`）。第一个公开版本为 `0.13.0`。
+Lume 的版本号按里程碑与功能演进递增。第一个公开版本为 `0.13.0`。
+
+## 2.0.0 — 2026-12-14
+
+全面依据 Apple *Designing Fluid Interfaces*（WWDC 2018）与 **Apple Fluid Editorial** 视觉语言完成 **Lume 2.0** 整站重构：
+
+- **色彩系统与光学排版体系重构**：
+  - 确立 Porcelain Light（`#f5f5f7` 画布 / `#ffffff` 卡片）与 OLED True Black（`#000000` 画布 / `#1c1c1e` 层次表面）双色主题，品牌主色更新为 Apple Blue（`#0071e3` / `#2997ff`），配合 1px 半透描边、顶部高光与弥散投影。
+  - 按字号分级配置字重、行高与字距（标题 `-0.02em` ~ `-0.03em`、正文近 `0`、小字正字距），全面启用 `tabular-nums` 等宽数字，消除 Windows 悬停 `transform` 触发的 ClearType 字体闪烁。
+- **全站核心页面与建筑感精简**：
+  - **首页 / 归档 / 分类 / 标签 / 关于**：取消旧版贴纸斜角、装饰胶带与首屏冗余按钮；新增 `library-nav.ejs` 实现归档/分类/标签无缝互切；重构双栏 `about.ejs` 对齐左右底部基线与双色浅/深色概览卡；重建紧凑两段式建筑感页脚并清理与右下角悬浮按钮重复的顶部返回按钮。
+  - **文章深度阅读**：文章封面与正文阅读栏等宽对齐（标准 `720px` / 专注阅读 `820px`），移动端收口为单一右下角悬浮目录按钮与抽屉；代码块换行与复制按钮固定宽并采用图标原位交叉淡入；重做免责声明与折叠面板数学居中的几何 `+`/`×` 开关，并统一替换友链动态板块文案与刷新动画。
+- **音乐馆（`/music/`）与 Apple Music 级歌词动效重构**：
+  - 修复 PJAX 切入音乐馆时因缓存键与初始占位判断导致的桌面歌词卡在加载中的 Bug。
+  - 移除蓝色小字歌词预览与重复曲目徽标；歌单/歌词卡片在桌面端与移动端均采用固定尺寸舞台 `.music-card__stage`（`[data-music-stage]`）与水平错位滑入交叉过渡，并强制长行歌词换行适配卡片宽高零跳动。
+  - 引入 `LumeFluid.createSpring` 弹簧驱动歌词自动居中、帧同步推进与手动浏览 `.is-browsing` 即时解除景深模糊；按距离级别（`data-lyric-dist`）渐变透明度、微缩层级与阶梯模糊；移动端及触屏环境自动隐藏无效音量条并居中播控按钮。
+- **流畅合成层过渡与 16:9 视觉系统对齐**：
+  - 明暗主题切换升级为 GPU `View Transitions`（支持 `themeRipple` 圆形扩散或轻量 `theme-vt--fade` 交叉淡入淡出）并关闭全域节点过渡避免重排卡顿；PJAX 切页改用瞬时无闪烁滚动复位（`behavior: 'instant'`），消除返顶与视图切换并发掉帧。
+  - 全站文章封面与文章设置指南同步升级为 **16:9（`1280×720`）Apple Keynote / SF Precision** 矢量视觉规范。
+
+## 1.2.0 — 2026-12-11
+
+围绕苹果 *Designing Fluid Interfaces* 流体交互与 *Warm Fluid Editorial* 视觉工艺原则完成系统级重构：
+
+- **统一弹簧物理与手势内核（`source/js/fluid.js`）**：新增零依赖 ES5 物理与顶层管理内核 `window.LumeFluid`，实现基于 `damping` + `response` 的 240Hz 子步进弹簧（含独立双轴 `createSpring2D`）、指数衰减动量投射、橡皮筋越界阻尼、时间窗指针速度采样、触发源 `transform-origin` 锚定、Top-Layer 离场过渡探测回退及轻量触觉反馈。
+- **Warm Fluid Editorial 视觉与层级材质重构**：保留暖纸底色与 Lume 品牌橙适配现有手绘封面，深色模式转向沉稳暖墨灰（`#111116` / `#191922`）；以 1px 半透细线边框、顶部内高光与分层弥散投影替代卡通粗黑框、倾斜角度与装饰胶带；建立贴顶渐隐模糊边缘、分级半透毛玻璃表面与光学尺度字号/字距体系，并修复 `.tool--theme` 双图标竞态空白问题。
+- **全站手势跟手、可中断性与零锁定时延**：
+  - 移动抽屉（`mobile-nav`）、目录抽屉（`toc-drawer` 含握把）、音乐面板、底部 Toast 提示与灯箱均支持 1:1 指针拖拽、速度接力与阻尼/投射关闭；灯箱支持以光标为锚点缩放、平移橡皮筋与对称反向 FLIP 归位。
+  - 搜索与打赏弹窗使用 `@starting-style` + `overlay` + `transition-behavior: allow-discrete`（附 `data-closing` 回退）并从触发按钮锚点展开；右键菜单以光标点击点为缩放原点并消除开合定时器竞态。
+  - `nav` 胶囊、`toc` 指示条、`.lume-tabs` 分段滑块与 `<details>` 折叠全部改为可中途反向打断的弹簧驱动；移除搜索 130ms 节流（500 篇内即时同步）、代码复制 260ms 人为等待与 `initHeroSnap` 700ms 滚轮锁。
+- **三路独立无障碍适配**：重构 `prefers-reduced-motion: reduce`（保留 0.16s 柔和淡入淡出及滚动边缘提示，移除破坏性全域 `0.001ms` 覆写），完善 `prefers-reduced-transparency: reduce`（含全站 backdrop/scrim 实色降级）并新增 `prefers-contrast: more` 高对比度规范。
 
 ## 1.1.1 — 2026-11-27
 

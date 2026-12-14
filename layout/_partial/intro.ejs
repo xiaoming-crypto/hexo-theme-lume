@@ -1,0 +1,82 @@
+<%
+  const brand = theme.brand || {};
+  const logo = brand.logo || '';
+  const logoSrc = logo ? (logo.indexOf('http') === 0 ? logo : url_for(logo)) : '';
+  const mark = brand.mark || (config.author ? String(config.author).slice(0, 1) : (config.title || 'L').slice(0, 1));
+  const hero = theme.hero || {};
+  const motion = theme.motion || {};
+  const tagline = (Array.isArray(hero.lines) && hero.lines.length)
+    ? hero.lines.join('')
+    : ((theme.footer && theme.footer.note) || config.subtitle || '');
+%>
+<div class="lume-intro" data-intro-overlay role="presentation" aria-hidden="true">
+  <div class="lume-intro__veil" aria-hidden="true"></div>
+  <div class="lume-intro__ribbons" aria-hidden="true">
+    <span class="lume-intro__ribbon lume-intro__ribbon--1"></span>
+    <span class="lume-intro__ribbon lume-intro__ribbon--2"></span>
+    <span class="lume-intro__ribbon lume-intro__ribbon--3"></span>
+    <span class="lume-intro__ribbon lume-intro__ribbon--4"></span>
+    <span class="lume-intro__ribbon lume-intro__ribbon--5"></span>
+  </div>
+  <div class="lume-intro__beam" aria-hidden="true"></div>
+  <div class="lume-intro__stage">
+    <div class="lume-intro__crest">
+      <svg class="lume-intro__arc" viewBox="0 0 640 220" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="lume-comet-grad" x1="0%" y1="70%" x2="100%" y2="20%">
+            <stop offset="0%" stop-color="#2997ff" stop-opacity="0"/>
+            <stop offset="28%" stop-color="#38bdf8" stop-opacity="0.72"/>
+            <stop offset="68%" stop-color="#ffd180" stop-opacity="0.96"/>
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="1"/>
+          </linearGradient>
+          <filter id="lume-comet-glow-fx" x="-15%" y="-35%" width="130%" height="170%">
+            <feGaussianBlur stdDeviation="4.5"/>
+          </filter>
+        </defs>
+        <path class="lume-intro__comet-glow" pathLength="100"
+              d="M 52 178 C 170 42, 466 36, 588 158"
+              filter="url(#lume-comet-glow-fx)"/>
+        <path class="lume-intro__comet-core" pathLength="100"
+              d="M 52 178 C 170 42, 466 36, 588 158"/>
+        <g class="lume-intro__star" transform="translate(452, 86)">
+          <path class="lume-intro__star-shape" d="M0 -22 Q0 -2.5 20 0 Q0 2.5 0 22 Q0 2.5 -20 0 Q0 -2.5 0 -22 Z"/>
+        </g>
+      </svg>
+      <div class="lume-intro__emblem">
+        <div class="lume-intro__halo" aria-hidden="true"></div>
+        <div class="lume-intro__badge">
+          <% if (logoSrc) { %>
+            <img src="<%= logoSrc %>" alt="" width="84" height="84" loading="eager" decoding="sync" fetchpriority="high">
+          <% } else { %>
+            <span class="lume-intro__mark"><%= mark %></span>
+          <% } %>
+          <span class="lume-intro__sheen" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
+    <div class="lume-intro__copy">
+      <div class="lume-intro__mask">
+        <span class="lume-intro__title"><%= config.title %></span>
+      </div>
+      <span class="lume-intro__rule" aria-hidden="true"></span>
+      <% if (tagline) { %>
+      <div class="lume-intro__mask lume-intro__mask--sub">
+        <span class="lume-intro__tagline"><%= tagline %></span>
+      </div>
+      <% } %>
+    </div>
+  </div>
+  <div class="lume-intro__hud">
+    <% if (motion.introSound !== false) { %>
+    <button class="lume-intro__sound" type="button" data-intro-sound-btn
+            data-label-on="<%= __('intro.soundOn') %>"
+            data-label-off="<%= __('intro.soundOff') %>"
+            data-label-unlock="<%= __('intro.soundUnlock') %>"
+            aria-label="<%= __('intro.soundOff') %>">
+      <span class="lume-intro__eq" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="lume-intro__sound-text" data-intro-sound-label><%= __('intro.soundOff') %></span>
+    </button>
+    <% } %>
+    <span class="lume-intro__hint"><%= __('intro.skip') %></span>
+  </div>
+</div>

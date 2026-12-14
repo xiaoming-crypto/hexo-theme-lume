@@ -34,7 +34,7 @@
         <a href="<%= pageUrl(number) %>"
            class="<%= number === current ? 'is-current' : '' %>"
            <% if (number === current) { %>aria-current="page"<% } %>>
-          <%= String(number).padStart(2, '0') %>
+          <%= number %>
         </a>
       <% } %>
     <% }) %>

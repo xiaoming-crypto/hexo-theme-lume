@@ -4,15 +4,26 @@
 %>
 <section class="term-page">
   <header class="page-head">
-    <p class="eyebrow">Tag</p>
-    <h1><span class="tag-hash" aria-hidden="true">#</span><%= tagName %></h1>
-    <p class="page-head__meta"><%= __('stats.postsCount', count) %><%= page.total > 1 ? ' · ' + __('home.pageOf', page.current, page.total) : '' %></p>
+    <nav class="breadcrumb" aria-label="<%= __('a11y.breadcrumb') %>">
+      <ol>
+        <li><a href="<%= url_for('/archives/') %>"><%= __('archive.title') %></a></li>
+        <li><a href="<%= url_for('/tags/') %>"><%= __('tags.title') %></a></li>
+        <li><a href="<%= url_for(page.path || '') %>" aria-current="page">#<%= tagName %></a></li>
+      </ol>
+    </nav>
+    <div class="page-head__title-row">
+      <h1><span class="tag-hash" aria-hidden="true">#</span><%= tagName %></h1>
+      <span class="page-head__count"><%= __('stats.postsCount', count) %></span>
+    </div>
+    <% if (page.total > 1) { %>
+      <p class="page-head__meta"><%= __('home.pageOf', page.current, page.total) %></p>
+    <% } %>
   </header>
 
-  <div class="entries">
+  <div class="entries entries--grid">
     <% page.posts.each(function (post, index) { %>
-      <%- partial('_partial/entry', { post: post, index: index }) %>
-    <% }) %>
+      <%- partial('_partial/entry', { post: post, index: index, isGrid: true, variant: 'trio' }) %>
+    <% }); %>
   </div>
 
   <%- partial('_partial/pagination') %>

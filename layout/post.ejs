@@ -35,19 +35,18 @@
   <header class="post-head">
     <nav class="post-crumb" aria-label="<%= __('a11y.breadcrumb') %>" data-reveal>
       <a href="<%= url_for('/') %>"><%= __('nav.home') %></a>
-      <span aria-hidden="true">/</span>
+      <span class="post-crumb__sep" aria-hidden="true">›</span>
       <% if (categories.length) { %>
         <a href="<%= url_for(categories[0].path) %>"><%= categories[0].name %></a>
-        <span aria-hidden="true">/</span>
+        <span class="post-crumb__sep" aria-hidden="true">›</span>
       <% } %>
       <span class="post-crumb__current"><%= post.title %></span>
     </nav>
 
     <% if (categories.length) { %>
     <p class="post-kicker" data-reveal style="--i: 1">
-      <span aria-hidden="true">✦</span>
       <% categories.forEach(function (category, index) { %>
-        <a href="<%= url_for(category.path) %>"><%= category.name %></a><% if (index < categories.length - 1) { %><span aria-hidden="true">,</span><% } %>
+        <a href="<%= url_for(category.path) %>"><%= category.name %></a><% if (index < categories.length - 1) { %><span aria-hidden="true"> · </span><% } %>
       <% }) %>
     </p>
     <% } %>
@@ -59,31 +58,35 @@
     <% } %>
 
     <div class="post-meta" data-reveal style="--i: 3">
-      <span class="post-meta__item">
-        <%- lume_icon('calendar') %>
-        <time datetime="<%= date_xml(post.date) %>"><%= date(post.date, 'YYYY-MM-DD') %></time>
-      </span>
-      <% if (updated && postOptions.showUpdated !== false) { %>
-        <span class="post-meta__item"><%= __('post.updated') %> <time datetime="<%= date_xml(post.updated) %>"><%= date(post.updated, 'YYYY-MM-DD') %></time></span>
-      <% } %>
-      <% if (postOptions.showReadingTime !== false) { %>
-        <span class="post-meta__item"><%- lume_icon('clock') %><%= minutes %> <%= __('post.minutes') %></span>
-      <% } %>
-      <% if (postOptions.showWordCount !== false) { %>
-        <span class="post-meta__item"><%= words %> <%= __('post.words') %></span>
-      <% } %>
-      <% if (hasComments && provider === 'twikoo' && twikoo.count !== false) { %>
-        <span class="post-meta__item" data-comment-count-wrap hidden><%- lume_icon('message') %><span data-comment-count>0</span></span>
-      <% } %>
-      <% if (hasComments && provider === 'twikoo' && twikoo.visitor) { %>
-        <span class="post-meta__item" data-visitor-count-wrap hidden><%- lume_icon('eye') %><span id="twikoo_visitors" data-visitor-count></span></span>
-      <% } %>
-      <button class="post-meta__item post-share-btn" type="button" data-copy-link aria-label="<%= __('action.copyLink') %>">
-        <%- lume_icon('link') %><span data-copy-link-label><%= __('action.copyLink') %></span>
-      </button>
-      <button class="post-meta__item post-focus-btn" type="button" data-reading-focus aria-pressed="false" aria-label="<%= __('action.focusMode') %>">
-        <%- lume_icon('expand', 'post-focus-btn__ico-on') %><%- lume_icon('shrink', 'post-focus-btn__ico-off') %><span data-reading-focus-label><%= __('action.focusMode') %></span>
-      </button>
+      <div class="post-meta__facts">
+        <span class="post-meta__item">
+          <%- lume_icon('calendar') %>
+          <time datetime="<%= date_xml(post.date) %>"><%= date(post.date, 'YYYY-MM-DD') %></time>
+        </span>
+        <% if (updated && postOptions.showUpdated !== false) { %>
+          <span class="post-meta__item"><%= __('post.updated') %> <time datetime="<%= date_xml(post.updated) %>"><%= date(post.updated, 'YYYY-MM-DD') %></time></span>
+        <% } %>
+        <% if (postOptions.showReadingTime !== false) { %>
+          <span class="post-meta__item"><%- lume_icon('clock') %><%= minutes %> <%= __('post.minutes') %></span>
+        <% } %>
+        <% if (postOptions.showWordCount !== false) { %>
+          <span class="post-meta__item"><%= words %> <%= __('post.words') %></span>
+        <% } %>
+        <% if (hasComments && provider === 'twikoo' && twikoo.count !== false) { %>
+          <span class="post-meta__item" data-comment-count-wrap hidden><%- lume_icon('message') %><span data-comment-count>0</span></span>
+        <% } %>
+        <% if (hasComments && provider === 'twikoo' && twikoo.visitor) { %>
+          <span class="post-meta__item" data-visitor-count-wrap hidden><%- lume_icon('eye') %><span id="twikoo_visitors" data-visitor-count></span></span>
+        <% } %>
+      </div>
+      <div class="post-meta__actions">
+        <button class="post-meta__action post-share-btn" type="button" data-copy-link aria-label="<%= __('action.copyLink') %>">
+          <%- lume_icon('link') %><span data-copy-link-label><%= __('action.copyLink') %></span>
+        </button>
+        <button class="post-meta__action post-focus-btn" type="button" data-reading-focus aria-pressed="false" aria-label="<%= __('action.focusMode') %>">
+          <span class="post-focus-btn__icons" aria-hidden="true"><%- lume_icon('expand', 'post-focus-btn__ico-on') %><%- lume_icon('shrink', 'post-focus-btn__ico-off') %></span><span data-reading-focus-label><%= __('action.focusMode') %></span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -98,13 +101,6 @@
 
   <div class="post-layout">
     <div class="post-main">
-      <% if (tocHTML) { %>
-      <details class="toc-mobile" data-toc>
-        <summary><%= __('post.toc') %><span class="toc-mobile__count"><%= tocHTML.split('<li').length - 1 %></span></summary>
-        <div class="toc-mobile__body"><%- tocHTML %></div>
-      </details>
-      <% } %>
-
       <% if (showOutdated) { %>
       <aside class="post-outdated" data-outdated-days="<%= outdatedDays %>" data-post-updated="<%= date_xml(post.updated || post.date) %>" data-post-date-label="<%= date(post.updated || post.date, 'YYYY-MM-DD') %>" data-outdated-template="<%= __('post.outdatedNotice') %>" role="note" hidden>
         <span class="post-outdated__icon" aria-hidden="true"><%- lume_icon('hourglass') %></span>
@@ -163,20 +159,19 @@
       %>
       <% if (rewardConf.enable && rewardKeys.length) { %>
       <section class="reward" data-reward>
-        <span class="reward__sticker" aria-hidden="true">♥</span>
+        <span class="reward__icon" aria-hidden="true"><%- lume_icon('heart') %></span>
         <div class="reward__copy">
           <h2><%= rewardConf.title || __('reward.title') %></h2>
           <p><%= rewardConf.intro || __('reward.intro') %></p>
         </div>
         <button class="btn btn--pop reward__open" type="button" data-reward-open aria-haspopup="dialog">
-          <%= __('reward.open') %> <%- lume_icon('heart') %>
+          <%= __('reward.open') %>
         </button>
       </section>
 
       <dialog class="reward-modal" data-reward-modal aria-labelledby="reward-title">
         <div class="reward-modal__card">
           <button class="reward-modal__close" type="button" data-reward-close aria-label="<%= __('reward.close') %>">×</button>
-          <p class="reward-modal__kicker" aria-hidden="true">☕ Support</p>
           <h2 id="reward-title"><%= rewardConf.title || __('reward.title') %></h2>
           <p class="reward-modal__intro"><%= rewardConf.intro || '' %></p>
 
@@ -226,7 +221,7 @@
 
       <% if (relatedPosts.length) { %>
       <section class="related-posts" aria-labelledby="related-title" data-reveal>
-        <h2 class="related-posts__title" id="related-title"><%- lume_icon('sparkles') %><%= __('post.related') %></h2>
+        <h2 class="related-posts__title" id="related-title"><%= __('post.related') %></h2>
         <div class="related-grid">
           <% relatedPosts.forEach(function (rel) { %>
             <% const relCats = (rel.categories && rel.categories.toArray) ? rel.categories.toArray() : []; %>

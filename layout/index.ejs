@@ -9,75 +9,31 @@
   const posts = site.posts.toArray ? site.posts.toArray() : (site.posts.data || []);
   const years = posts.map(function (p) { return p.date.format('YYYY'); }).sort();
   const since = years.length ? years[0] : '';
-  const randomPost = theme.randomPost || {};
-  const music = theme.music || {};
   const listOptions = theme.list || {};
   const isGrid = listOptions.columns !== 1;
-  const featured = isFirst && page.posts && page.posts.length
-    ? (page.posts.toArray ? page.posts.toArray()[0] : page.posts.data[0])
-    : null;
+  const topCategories = (site.categories && site.categories.length)
+    ? site.categories.sort('-length').limit(3).toArray()
+    : [];
 %>
 <% if (isFirst) { %>
-<section class="hero" data-hero>
-  <div class="hero__inner" data-hero-inner>
-    <div class="hero__copy">
-      <p class="hero__eyebrow" data-reveal>
-        <span class="hero__eyebrow-emoji" aria-hidden="true">✦</span>
-        <%= eyebrow %>
-      </p>
-
-      <h1 class="hero__title">
-        <% lines.forEach(function (line, index) { %>
-          <span class="hero__line"><span class="hero__line-inner" style="--i: <%= index %>"><%= line %></span></span>
-        <% }) %>
+<section class="masthead" data-hero>
+  <div class="masthead__inner">
+    <div class="masthead__copy">
+      <p class="masthead__eyebrow" data-reveal><%= eyebrow %></p>
+      <h1 class="masthead__title" data-reveal style="--i: 1">
+        <% lines.forEach(function (line) { %><span class="masthead__line"><%= line %></span><% }); %>
       </h1>
-
       <% if (intro) { %>
-        <p class="hero__intro" data-reveal style="--i: 4"><%= intro %></p>
+        <p class="masthead__intro" data-reveal style="--i: 2"><%= intro %></p>
       <% } %>
-
-      <div class="hero__actions" data-reveal style="--i: 5">
-        <a class="btn btn--pop" href="#latest"><%= __('home.start') %> <span aria-hidden="true">→</span></a>
-        <% if (randomPost.enable) { %>
-          <button class="btn btn--ghost" type="button" data-random-post><%- lume_icon('dice') %> <%= __('a11y.random') %></button>
-        <% } %>
-        <% if (music.enable) { %>
-          <a class="btn btn--ghost" href="<%= url_for('/music/') %>"><%- lume_icon('headphones') %> <%= __('home.listen') %></a>
-        <% } %>
-      </div>
-
-      <div class="hero__stats" data-reveal style="--i: 6">
-        <span class="hero__stat" style="--tilt: -2deg"><em><%= totalPosts %></em><span><%= __('stats.posts') %></span></span>
-        <span class="hero__stat" style="--tilt: 1.5deg"><em><%= totalCategories %></em><span><%= __('stats.categories') %></span></span>
-        <% if (since) { %><span class="hero__stat" style="--tilt: -1deg"><em><%= since %></em><span><%= __('home.since') %></span></span><% } %>
-      </div>
     </div>
 
-    <div class="hero__stack" data-reveal style="--i: 3">
-      <% if (featured) { %>
-      <a class="hero-card" href="<%= url_for(featured.path) %>">
-        <span class="hero-card__tape" aria-hidden="true"></span>
-        <% if (featured.cover) { %>
-          <span class="hero-card__cover">
-            <span class="hero-card__cover-fallback" aria-hidden="true">
-              <span class="hero-card__cover-doodle">✎</span>
-              <span class="hero-card__cover-label">LATEST NOTE</span>
-            </span>
-            <img src="<%= featured.cover %>" alt="" width="640" height="400" loading="eager" fetchpriority="high" decoding="async" onerror="this.remove()">
-          </span>
-        <% } %>
-        <span class="hero-card__meta">
-          <span class="hero-card__badge"><%= Number(featured.sticky) > 0 ? __('post.pinned') : __('home.latestBadge') %></span>
-          <time datetime="<%= date_xml(featured.date) %>"><%= date(featured.date, 'YYYY-MM-DD') %></time>
-        </span>
-        <strong class="hero-card__title"><%= featured.title %></strong>
-        <span class="hero-card__more"><%= __('home.readThis') %> <span aria-hidden="true">→</span></span>
-      </a>
-      <% } %>
-      <span class="hero-sticker hero-sticker--a" aria-hidden="true">✦</span>
-      <span class="hero-sticker hero-sticker--b" aria-hidden="true">☺</span>
-      <span class="hero-sticker hero-sticker--c" aria-hidden="true">♪</span>
-      <span class="hero-sticker hero-sticker--d" aria-hidden="true">☕</span>
+    <div class="masthead__aside" data-reveal style="--i: 2">
+      <div class="masthead__stats">
+        <span><b><%= totalPosts %></b> <%= __('stats.posts') %></span>
+        <span><b><%= totalCategories %></b> <%= __('stats.categories') %></span>
+        <% if (since) { %><span><b><%= since %></b> <%= __('home.since') %></span><% } %>
+      </div>
     </div>
   </div>
 </section>
@@ -91,16 +47,21 @@
 <% } %>
 
 <section class="feed" id="latest" aria-labelledby="latest-title">
-  <header class="section-head" data-reveal>
-    <h2 id="latest-title"><%- lume_icon('pen', 'section-head__emoji') %><%= isFirst ? __('home.latest') : __('home.more') %></h2>
-    <span class="section-head__count"><%= __('stats.postsShort', totalPosts) %></span>
-    <span class="section-head__rule" aria-hidden="true"></span>
+  <header class="feed-bar" data-reveal>
+    <h2 class="feed-bar__title" id="latest-title"><%= isFirst ? __('home.latest') : __('home.more') %></h2>
+    <nav class="feed-bar__nav" aria-label="<%= __('categories.title') %>">
+      <% topCategories.forEach(function (cat) { %>
+        <a href="<%= url_for(cat.path) %>"><%= cat.name %></a>
+      <% }); %>
+      <a class="feed-bar__all" href="<%= url_for('/archives/') %>"><%= __('archive.all') %><span aria-hidden="true"> ›</span></a>
+    </nav>
   </header>
 
-  <div class="entries<%= isGrid ? ' entries--grid' : '' %>">
+  <div class="entries <%= isGrid ? (isFirst ? 'entries--magazine' : 'entries--grid') : 'entries--list' %>">
     <% page.posts.each(function (post, index) { %>
-      <%- partial('_partial/entry', { post: post, index: index, isGrid: isGrid }) %>
-    <% }) %>
+      <% var cardVariant = isGrid ? (isFirst ? (index === 0 ? 'lead' : (index < 3 ? 'duo' : 'trio')) : 'trio') : 'list'; %>
+      <%- partial('_partial/entry', { post: post, index: index, isGrid: isGrid, variant: cardVariant }) %>
+    <% }); %>
   </div>
 
   <%- partial('_partial/pagination') %>

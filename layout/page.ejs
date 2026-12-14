@@ -1,8 +1,19 @@
 <%
   const pageType = page.type || '';
-  const allCategories = site.categories ? site.categories.sort('name').toArray() : [];
-  const allTags = site.tags ? site.tags.sort('name').toArray() : [];
-  const maxTagCount = allTags.reduce(function (max, tag) { return Math.max(max, tag.length); }, 1);
+  const allCategories = site.categories ? site.categories.toArray() : [];
+  const sortedCategories = allCategories.slice().sort(function (a, b) {
+    if (b.length !== a.length) return b.length - a.length;
+    return String(a.name || '').localeCompare(String(b.name || ''));
+  });
+  const totalPosts = Math.max(1, site.posts ? site.posts.length : 0);
+
+  const allTags = site.tags ? site.tags.toArray() : [];
+  const sortedTags = allTags.slice().sort(function (a, b) {
+    if (b.length !== a.length) return b.length - a.length;
+    return String(a.name || '').localeCompare(String(b.name || ''));
+  });
+  const maxTagCount = sortedTags.reduce(function (max, tag) { return Math.max(max, tag.length); }, 1);
+  const featuredThreshold = Math.max(2, Math.ceil(maxTagCount * 0.5));
 %>
 <% if (pageType === 'about') { %>
   <%- partial('_partial/about') %>
@@ -12,10 +23,16 @@
   <%- partial('_partial/links') %>
 <% } else if (pageType === 'categories') { %>
 <section class="terms">
-  <header class="page-head">
-    <p class="eyebrow">Index · Categories</p>
-    <h1><%= page.title || __('categories.title') %></h1>
-    <p class="page-head__meta"><%= __('stats.categoriesCount', allCategories.length) %> · <%= __('stats.postsCount', site.posts.length) %></p>
+  <header class="page-head page-head--split">
+    <div class="page-head__main">
+      <div class="page-head__title-row">
+        <h1><%= page.title || __('categories.title') %></h1>
+        <span class="page-head__count"><%= __('stats.categoriesCount', sortedCategories.length) %></span>
+      </div>
+      <p class="page-head__meta"><%= page.description || __('categories.intro') %></p>
+    </div>
+
+    <%- partial('_partial/library-nav', { active: 'categories' }) %>
   </header>
 
   <% if (page.content && page.content.trim()) { %>
@@ -23,50 +40,76 @@
   <% } %>
 
   <ul class="term-list">
-    <% allCategories.forEach(function (category, index) { %>
-      <li class="term" data-reveal style="--i: <%= Math.min(index, 8) %>">
-        <a href="<%= url_for(category.path) %>">
-          <span class="term__index" aria-hidden="true"><%= String(index + 1).padStart(2, '0') %></span>
+    <% sortedCategories.forEach(function (category, index) { %>
+      <%
+        const latestSorted = (category.posts && typeof category.posts.sort === 'function')
+          ? category.posts.sort('-date')
+          : null;
+        const latestPost = latestSorted
+          ? (typeof latestSorted.toArray === 'function' ? latestSorted.toArray()[0] : (Array.isArray(latestSorted.data) ? latestSorted.data[0] : null))
+          : null;
+        const pct = Math.round((category.length / totalPosts) * 100);
+        const ratio = Math.max(4, pct);
+      %>
+      <li class="term" data-reveal style="--i: <%= Math.min(index, 6) %>">
+        <a class="term__card" href="<%= url_for(category.path) %>">
+          <div class="term__top">
+            <span class="term__index" aria-hidden="true"><%= String(index + 1).padStart(2, '0') %></span>
+            <span class="term__arrow" aria-hidden="true">›</span>
+          </div>
           <span class="term__name"><%= category.name %></span>
-          <span class="term__count"><%= category.length %><span aria-hidden="true"> <%= __('stats.unitPost') %></span></span>
-          <span class="term__arrow" aria-hidden="true">↗</span>
+          <% if (latestPost && latestPost.title) { %>
+            <span class="term__latest"><%= latestPost.title %></span>
+          <% } %>
+          <div class="term__foot">
+            <div class="term__stats">
+              <span class="term__count"><%= __('stats.postsCount', category.length) %></span>
+              <span class="term__pct"><%= pct %>%</span>
+            </div>
+            <div class="term__meter" aria-hidden="true">
+              <span class="term__bar" style="--ratio: <%= ratio %>%"></span>
+            </div>
+          </div>
         </a>
       </li>
-    <% }) %>
+    <% }); %>
   </ul>
 </section>
 <% } else if (pageType === 'tags') { %>
 <section class="terms terms--tags">
-  <header class="page-head">
-    <p class="eyebrow">Index · Tags</p>
-    <h1><%= page.title || __('tags.title') %></h1>
-    <p class="page-head__meta"><%= __('stats.tagsCount', allTags.length) %></p>
+  <header class="page-head page-head--split">
+    <div class="page-head__main">
+      <div class="page-head__title-row">
+        <h1><%= page.title || __('tags.title') %></h1>
+        <span class="page-head__count"><%= __('stats.tagsCount', sortedTags.length) %></span>
+      </div>
+      <p class="page-head__meta"><%= page.description || __('tags.intro') %></p>
+    </div>
+
+    <%- partial('_partial/library-nav', { active: 'tags' }) %>
   </header>
 
   <% if (page.content && page.content.trim()) { %>
     <div class="page-lead" data-reveal><%- page.content %></div>
   <% } %>
 
-  <ul class="tag-cloud">
-    <% allTags.forEach(function (tag, index) { %>
-      <li class="tag-cloud__wrap" data-reveal style="--i: <%= Math.min(index, 10) %>">
-        <a class="tag-cloud__item" href="<%= url_for(tag.path) %>"
-           style="--w: <%= ((tag.length / maxTagCount) * 100).toFixed(0) %>">
-          <span class="tag-cloud__name"><%= tag.name %></span>
-          <sup class="tag-cloud__count"><%= tag.length %></sup>
-        </a>
-      </li>
-    <% }) %>
-  </ul>
+  <div class="tag-panel" data-reveal>
+    <ul class="tag-cloud">
+      <% sortedTags.forEach(function (tag) { %>
+        <li class="tag-cloud__wrap">
+          <a class="tag-cloud__item<%= tag.length >= featuredThreshold ? ' is-featured' : '' %>" href="<%= url_for(tag.path) %>">
+            <span class="tag-cloud__hash" aria-hidden="true">#</span>
+            <span class="tag-cloud__name"><%= tag.name %></span>
+            <span class="tag-cloud__count"><%= tag.length %></span>
+          </a>
+        </li>
+      <% }); %>
+    </ul>
+  </div>
 </section>
 <% } else { %>
-<article class="page<%= page.cover ? ' page--cover' : '' %>">
+<article class="static-page<%= page.cover ? ' page--cover' : '' %>">
   <header class="page-head">
-    <% if (page.categories && page.categories.length) { %>
-      <p class="eyebrow"><%= page.categories.first().name %></p>
-    <% } else { %>
-      <p class="eyebrow">Page</p>
-    <% } %>
     <h1><%= page.title %></h1>
     <% if (page.description) { %><p class="page-head__meta"><%= page.description %></p><% } %>
   </header>
@@ -79,8 +122,10 @@
     </figure>
   <% } %>
 
-  <div class="post-body page-body" data-article>
-    <%- page.content %>
+  <div class="static-page__card" data-reveal>
+    <div class="post-body page-body" data-article>
+      <%- page.content %>
+    </div>
   </div>
 </article>
 <% } %>

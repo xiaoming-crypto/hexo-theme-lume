@@ -1,6 +1,37 @@
-# Lume 升级指南（0.13.x – 0.21.x → 1.0.0）
+# Lume 升级指南（升级至 2.0.0）
 
-本文档用于帮助正在使用早期 `0.x` 版本的站点平滑升级到 `Lume 1.0.0`。
+本文档汇总了升级至 `Lume 2.0.0`（以及早期 `0.x → 1.0.0`）的迁移要点与核对清单。
+
+---
+
+## 从 1.x 升级到 2.0.0
+
+`2.0.0` 是围绕 **Apple Fluid Editorial** 美学与物理动效体系完成的一次主版本升级：
+
+### 1. 默认色彩体系与品牌视觉切换
+
+- `scheme` 默认随系统自适应，浅色表面转向 Porcelain Light（`#f5f5f7` / `#ffffff`），深色转向 OLED True Black（`#000000` / `#1c1c1e`）；默认强调色由橙色调更换为 Apple Blue（`accent: "#0071e3"`、`accentDark: "#2997ff"`），`color.mainTone.enable` 默认保持关闭（`false`）。
+- **迁移影响**：如果站点 `_config.lume.yml` 仍保留了旧版 `#f5822a` 或 `把折腾` 等手账风格配置，建议同步更新配色与 `hero` 文案以匹配新版页面气质；如需保留个人主题色，可继续在 `_config.lume.yml` 覆盖 `accent` 与 `accentDark`。
+
+### 2. 新增物理引擎脚本 `source/js/fluid.js` 与模块化结构调整
+
+- 主题模板现按顺序延迟加载 `fluid.js` → `extras.js` → `app.js`，并引入 `layout/_partial/library-nav.ejs` 统一渲染归档、分类、标签的顶部切换段。
+- **迁移影响**：升级时请通过 `git pull` 或 `node tools/sync.mjs <blog>/themes/lume` 完整同步主题目录，切勿漏掉新增的 `source/js/fluid.js` 与 `layout/_partial/library-nav.ejs`。资源 URL 已自动附带 `?v=2.0.0` 版本查询参数以刷新旧版缓存。
+
+### 3. 音乐馆、页脚与文章阅读布局调整
+
+- **音乐馆（`/music/`）**：移除了封面下方蓝色小字歌词预览 `[data-music-lyric-mini]`，并将歌单与歌词面板收口至固定尺寸的 `.music-card__stage` 容器；桌面端保留音量滑块，移动/触屏端默认隐藏 `.music-now__vol` 与 `.capsule__vol`。
+- **文章封面与移动端目录**：文章页封面最大宽度对齐正文阅读栏，移动端仅保留右下角悬浮目录按钮与抽屉；文章封面建议统一采用 `16:9`（如 `1280×720`）高对比构图。
+- **紧凑页脚**：移除了 `.footer__actions` 内与全站工具重复的「回到顶部 / 随便逛逛 / RSS」按钮，若依赖旧自定义选择器做页脚覆写需同步调整。
+
+### 4. 静态内容建议同步核对
+
+- 推荐移除独立页面（`source/link/index.md`、`source/copyright/index.md`、`source/privacy/index.md` 等）Markdown 小标题前的 Emoji 前缀，使全站保持统一纯文字语义排版。
+- 升级后请在博客根目录依次执行 `npx hexo clean && npx hexo generate` 与 `node themes/lume/tools/qa.mjs --site .` 确认构建产物零异常。
+
+---
+
+## 早期版本迁移（0.13.x – 0.21.x → 1.0.0）
 
 ---
 

@@ -1,7 +1,7 @@
 {
   "name": "hexo-theme-lume",
-  "version": "1.1.1",
-  "description": "Lume — a playful sticker-scrapbook Hexo theme with music, friends, and springy motion.",
+  "version": "2.0.0",
+  "description": "Lume — an Apple Fluid Editorial Hexo theme with spring physics, Apple Music lyrics, friends, and zero build dependencies.",
   "scripts": {
     "qa": "node tools/qa.mjs",
     "sync": "node tools/sync.mjs"
@@ -19,8 +19,10 @@
     "hexo-theme",
     "theme",
     "blog",
-    "sticker",
-    "playful",
+    "apple-design",
+    "editorial",
+    "fluid-motion",
+    "minimal",
     "music",
     "friends",
     "dark-mode",

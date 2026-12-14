@@ -1,56 +1,44 @@
 <%
   const listOptions = theme.list || {};
   const gridMode = typeof isGrid !== 'undefined' && !!isGrid;
+  const cardVariant = (typeof variant === 'string' && variant) ? variant : (gridMode ? 'trio' : 'list');
+  const isLead = cardVariant === 'lead';
   const categories = (post.categories && post.categories.toArray) ? post.categories.toArray() : [];
   const primaryCategory = categories.length ? categories[0] : null;
-  const tags = (post.tags && post.tags.toArray) ? post.tags.toArray() : [];
   const excerpt = listOptions.showExcerpt === false ? '' : lume_excerpt(post, listOptions.excerptLength || 120);
   const minutes = lume_reading_time(post.content);
-  const order = String(index + 1).padStart(2, '0');
   const cover = post.cover || '';
-  const showThumb = listOptions.showThumb !== false && cover;
+  const showThumb = listOptions.showThumb !== false && !!cover;
   const isSticky = Number(post.sticky) > 0;
-  const enablePeek = cover && listOptions.showCoverPeek !== false && !(gridMode && showThumb);
+  const enablePeek = !showThumb && !!cover && listOptions.showCoverPeek !== false;
 %>
-<article class="entry<%= isSticky ? ' is-sticky' : '' %><%= showThumb ? '' : ' entry--no-thumb' %>"<% if (enablePeek) { %> data-cover="<%= cover %>"<% } %> data-reveal style="--i: <%= Math.min(index, 7) %>">
+<article class="entry entry--<%= cardVariant %><%= isSticky ? ' is-sticky' : '' %><%= showThumb ? '' : ' entry--no-thumb' %>"<% if (enablePeek) { %> data-cover="<%= cover %>"<% } %> data-reveal style="--i: <%= Math.min(index, 6) %>">
   <a class="entry__link" href="<%= url_for(post.path) %>">
-    <span class="entry__index" aria-hidden="true"><%= order %></span>
+    <% if (showThumb) { %>
+      <div class="entry__media" aria-hidden="true">
+        <img src="<%= cover %>" alt="" width="<%= isLead ? 960 : 640 %>" height="<%= isLead ? 540 : 360 %>" loading="<%= isLead ? 'eager' : 'lazy' %>"<% if (isLead) { %> fetchpriority="high"<% } %> decoding="async">
+      </div>
+    <% } %>
 
-    <span class="entry__body">
-      <span class="entry__meta">
-        <% if (isSticky) { %><span class="entry__pin"><%- lume_icon('pin') %> <%= __('post.pinned') %></span><% } %>
+    <div class="entry__body">
+      <% if (isSticky || primaryCategory || isLead) { %>
+        <div class="entry__kicker">
+          <% if (isSticky) { %><span class="entry__pin"><%= __('post.pinned') %></span><% } %>
+          <% if (primaryCategory) { %><span class="entry__cat"><%= primaryCategory.name %></span><% } else if (isLead) { %><span class="entry__cat"><%= __('home.latestBadge') %></span><% } %>
+        </div>
+      <% } %>
+
+      <h3 class="entry__title"><%= post.title %></h3>
+
+      <% if (excerpt) { %><p class="entry__excerpt"><%= excerpt %></p><% } %>
+
+      <div class="entry__meta">
         <time datetime="<%= date_xml(post.date) %>"><%= date(post.date, 'YYYY-MM-DD') %></time>
-        <% if (primaryCategory) { %>
-          <span class="entry__dot" aria-hidden="true">·</span>
-          <span class="entry__cat"><%= primaryCategory.name %></span>
-        <% } %>
         <% if (listOptions.showReadingTime !== false) { %>
           <span class="entry__dot" aria-hidden="true">·</span>
           <span><%= minutes %> <%= __('post.minutes') %></span>
         <% } %>
-      </span>
-
-      <span class="entry__title"><%= post.title %></span>
-
-      <% if (excerpt) { %><span class="entry__excerpt"><%= excerpt %></span><% } %>
-
-      <% if (tags.length) { %>
-        <span class="entry__tags">
-          <% tags.slice(0, 3).forEach(function (tag) { %><span class="pill">#<%= tag.name %></span><% }); %>
-        </span>
-      <% } else if (gridMode) { %>
-        <span class="entry__tags" aria-hidden="true"></span>
-      <% } %>
-    </span>
-
-    <% if (showThumb) { %>
-      <span class="entry__thumb" aria-hidden="true">
-        <img src="<%= cover %>" alt="" width="<%= gridMode ? 480 : 116 %>" height="<%= gridMode ? 270 : 88 %>" loading="lazy" decoding="async">
-      </span>
-    <% } %>
-
-    <span class="entry__arrow" aria-hidden="true">
-      <svg viewBox="0 0 24 24" focusable="false"><path d="M7 17 17 7M9 7h8v8"></path></svg>
-    </span>
+      </div>
+    </div>
   </a>
 </article>

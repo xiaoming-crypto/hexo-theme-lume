@@ -8,85 +8,173 @@
   const skills = Array.isArray(page.skills) ? page.skills : (Array.isArray(configAbout.skills) ? configAbout.skills : []);
   const social = Array.isArray(theme.social) ? theme.social : [];
   const roleItems = role ? String(role).split(/[·•,，/|]/).map(function (item) { return item.trim(); }).filter(Boolean) : [];
-  const hasAside = skills.length || social.length;
-  const hasContent = page.content && page.content.trim();
+  const posts = site.posts.toArray ? site.posts.toArray() : (site.posts.data || []);
+  const totalPosts = posts.length;
+  const totalCats = site.categories ? site.categories.length : 0;
+  const totalTags = site.tags ? site.tags.length : 0;
+  const years = posts.map(function (p) { return p.date.format('YYYY'); }).sort();
+  const sinceYear = years.length ? years[0] : '';
+  const nowYear = new Date().getFullYear();
+  const eraRange = sinceYear && String(sinceYear) !== String(nowYear) ? sinceYear + '–' + nowYear : String(sinceYear || nowYear);
+  const hasConnect = !!(social.length || theme.rss);
+  const hasAside = !!(skills.length || hasConnect);
+  const hasContent = !!(page.content && page.content.trim());
+
+  function formatSocialHandle(rawUrl) {
+    const str = String(rawUrl || '').trim();
+    if (!str) return '';
+    if (str.indexOf('mailto:') === 0) return str.slice(7);
+    if (/^https?:\/\//i.test(str)) {
+      return str.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '');
+    }
+    return str;
+  }
+
+  function socialIconName(item) {
+    const url = String((item && item.url) || '').trim().toLowerCase();
+    if (url.indexOf('mailto:') === 0) return 'mail';
+    if (url.indexOf('atom.xml') !== -1 || url.indexOf('rss') !== -1) return 'rss';
+    if (url.charAt(0) === '/') return 'compass';
+    return 'globe';
+  }
 %>
 <section class="about">
-  <header class="about__hero" data-reveal>
-    <span class="about__tape" aria-hidden="true"></span>
-    <span class="about__doodle about__doodle--star" aria-hidden="true">✦</span>
-    <span class="about__doodle about__doodle--coffee" aria-hidden="true">✿</span>
-    <span class="about__doodle about__doodle--headphone" aria-hidden="true">♪</span>
+  <div class="about__top">
+    <header class="about__stage" data-reveal>
+      <div class="about__stage-bar">
+        <p class="about__status">
+          <span class="about__status-dot" aria-hidden="true"></span>
+          <span><%= __('about.status') %></span>
+        </p>
+        <span class="about__eyebrow"><%= __('about.eyebrow') %> · <%= eraRange %></span>
+      </div>
 
-    <div class="about__avatar" data-reveal>
-      <% if (avatar) { %>
-        <img src="<%= avatar %>" alt="<%= name %>" width="176" height="176" loading="eager" decoding="async">
-      <% } else { %>
-        <span aria-hidden="true"><%= String(name).charAt(0) %></span>
+      <div class="about__identity">
+        <div class="about__avatar">
+          <% if (avatar) { %>
+            <img src="<%= avatar %>" alt="<%= name %>" width="128" height="128" loading="eager" decoding="async">
+          <% } else { %>
+            <span aria-hidden="true"><%= String(name).charAt(0) %></span>
+          <% } %>
+        </div>
+
+        <div class="about__identity-copy">
+          <h1 class="about__name"><%= name %></h1>
+          <% if (roleItems.length) { %>
+          <ul class="about__role">
+            <% roleItems.forEach(function (item) { %><li><%= item %></li><% }); %>
+          </ul>
+          <% } %>
+        </div>
+      </div>
+
+      <% if (bio) { %><p class="about__bio"><%= bio %></p><% } %>
+
+      <div class="about__actions">
+        <a class="btn btn--pop about__cta" href="<%= url_for('/archives/') %>">
+          <span><%= __('about.browsePosts') %></span>
+          <span class="about__cta-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </header>
+
+    <aside class="about__snapshot" data-reveal style="--i: 1" aria-label="<%= __('about.snapshot') %>">
+      <div class="about__snapshot-head">
+        <span class="about__snapshot-label"><%= __('about.snapshot') %></span>
+        <span class="about__snapshot-mark" aria-hidden="true">Lume</span>
+      </div>
+
+      <div class="about__metric-hero">
+        <strong><%= totalPosts %></strong>
+        <span><%= __('stats.posts') %></span>
+      </div>
+
+      <div class="about__metrics-row">
+        <div class="about__metric">
+          <strong><%= totalCats %></strong>
+          <span><%= __('stats.categories') %></span>
+        </div>
+        <div class="about__metric">
+          <strong><%= totalTags %></strong>
+          <span><%= __('stats.tags') %></span>
+        </div>
+        <div class="about__metric">
+          <strong><%= sinceYear || nowYear %></strong>
+          <span><%= __('about.since') %></span>
+        </div>
+      </div>
+
+      <% if (facts.length) { %>
+      <dl class="about__specs">
+        <% facts.forEach(function (fact) { %>
+          <div class="about__spec">
+            <dt><%= fact.label %></dt>
+            <dd><%= fact.value %></dd>
+          </div>
+        <% }); %>
+      </dl>
       <% } %>
-      <span class="about__avatar-ring" aria-hidden="true"></span>
-      <span class="about__avatar-badge" aria-hidden="true">✦</span>
-    </div>
-
-    <div class="about__intro">
-      <p class="eyebrow" data-reveal><%= __('about.eyebrow') %></p>
-      <h1 class="about__name" data-reveal style="--i: 1"><%= name %></h1>
-      <% if (roleItems.length) { %>
-      <p class="about__role" data-reveal style="--i: 2">
-        <% roleItems.forEach(function (item) { %><span><%= item %></span><% }) %>
-      </p>
-      <% } %>
-      <% if (bio) { %><p class="about__bio" data-reveal style="--i: 3"><%= bio %></p><% } %>
-      <p class="about__status" data-reveal style="--i: 4"><span class="about__status-dot" aria-hidden="true"></span><%= __('about.status') %></p>
-    </div>
-  </header>
-
-  <% if (facts.length) { %>
-  <div class="about__facts" data-reveal>
-    <p class="about__scrap-label" aria-hidden="true"><%- lume_icon('pin') %> Quick Facts</p>
-    <ul class="about__fact-list">
-      <% facts.forEach(function (fact, index) { %>
-        <li class="about__fact" style="--i: <%= index %>">
-          <span><%= fact.label %></span>
-          <strong><%= fact.value %></strong>
-        </li>
-      <% }) %>
-    </ul>
+    </aside>
   </div>
-  <% } %>
 
   <% if (hasContent || hasAside) { %>
-  <div class="about__grid<%= hasAside ? '' : ' about__grid--single' %>">
-    <div class="about__main">
-      <% if (hasContent) { %>
-        <div class="about__paper" data-reveal>
-          <span class="about__paper-tape" aria-hidden="true"></span>
-          <p class="about__paper-label" aria-hidden="true">☞ <%= __('about.paper') %></p>
-          <div class="post-body about__body"><%- page.content %></div>
-        </div>
-      <% } %>
-    </div>
+  <div class="about__body-grid<%= (!hasAside || !hasContent) ? ' about__body-grid--single' : '' %>">
+    <% if (hasContent) { %>
+    <article class="about__paper" data-reveal style="--i: 2">
+      <h2 class="about__tile-label"><%- lume_icon('pen') %> <%= __('about.paper') %></h2>
+      <div class="post-body about__body"><%- page.content %></div>
+    </article>
+    <% } %>
 
     <% if (hasAside) { %>
     <aside class="about__aside">
       <% if (skills.length) { %>
-      <div class="about__block" data-reveal>
-        <p class="about__block-label"><%- lume_icon('grid') %> Skills</p>
-        <ul class="skills">
-          <% skills.forEach(function (skill) { %><li><%= skill %></li><% }) %>
+      <section class="about__block about__craft" data-reveal style="--i: 2">
+        <h2 class="about__tile-label"><%- lume_icon('grid') %> <%= __('about.skills') %></h2>
+        <ul class="about__skill-grid">
+          <% skills.forEach(function (skill, idx) { %>
+            <li class="about__skill-card" style="--i: <%= idx %>">
+              <span class="about__skill-idx"><%= String(idx + 1).padStart(2, '0') %></span>
+              <strong class="about__skill-name"><%= skill %></strong>
+            </li>
+          <% }); %>
         </ul>
-      </div>
+      </section>
       <% } %>
 
-      <% if (social.length) { %>
-      <div class="about__block" data-reveal style="--i: 1">
-        <p class="about__block-label"><%- lume_icon('globe') %> Elsewhere</p>
+      <% if (hasConnect) { %>
+      <section class="about__block about__connect" data-reveal style="--i: 3">
+        <h2 class="about__tile-label"><%- lume_icon('globe') %> <%= __('about.connect') %></h2>
         <ul class="about__social">
           <% social.forEach(function (item) { %>
-            <li><a href="<%= url_for(item.url) %>" rel="noopener" target="_blank"><%= item.name %><span aria-hidden="true">↗</span></a></li>
-          <% }) %>
+            <% const rawUrl = String(item.url || ''); %>
+            <% const isExternal = /^(https?:)?\/\//i.test(rawUrl); %>
+            <% const isMail = rawUrl.indexOf('mailto:') === 0; %>
+            <li>
+              <a href="<%= (isExternal || isMail) ? rawUrl : url_for(rawUrl) %>"<% if (isExternal) { %> rel="noopener noreferrer" target="_blank"<% } %>>
+                <span class="about__social-ico" aria-hidden="true"><%- lume_icon(socialIconName(item)) %></span>
+                <span class="about__social-copy">
+                  <strong><%= item.name %></strong>
+                  <small><%= formatSocialHandle(rawUrl) %></small>
+                </span>
+                <span class="about__social-arrow" aria-hidden="true"><%= isExternal ? '↗' : '→' %></span>
+              </a>
+            </li>
+          <% }); %>
+          <% if (theme.rss) { %>
+            <li>
+              <a href="<%= url_for(theme.rss) %>">
+                <span class="about__social-ico" aria-hidden="true"><%- lume_icon('rss') %></span>
+                <span class="about__social-copy">
+                  <strong>RSS</strong>
+                  <small><%= theme.rss %></small>
+                </span>
+                <span class="about__social-arrow" aria-hidden="true">→</span>
+              </a>
+            </li>
+          <% } %>
         </ul>
-      </div>
+      </section>
       <% } %>
     </aside>
     <% } %>

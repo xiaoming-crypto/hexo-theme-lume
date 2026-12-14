@@ -13,50 +13,79 @@
      data-label-pause="<%= __('music.pause') %>"
      data-label-loading="<%= __('music.loading') %>"
      data-label-error="<%= __('music.error') %>"
+     data-label-retry="<%= __('music.retry') %>"
      data-label-capsule="<%= __('music.capsule') %>"
+     data-label-subtitle="<%= __('music.title') %>"
      data-label-tracks="<%= __('music.tracks') %>">
   <audio data-music-audio preload="none"></audio>
 
   <div class="capsule__panel" data-music-panel aria-hidden="true">
-    <div class="capsule__art">
-      <span class="capsule__vinyl" aria-hidden="true"></span>
-      <img data-music-cover alt="" width="72" height="72">
+    <span class="capsule__grabber" aria-hidden="true"></span>
+
+    <div class="capsule__head">
+      <div class="capsule__art">
+        <svg class="capsule__placeholder" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M9 17.5a2.5 2.5 0 1 1-1.5-2.3V6.8a1.2 1.2 0 0 1 .93-1.17l8.5-2A1.2 1.2 0 0 1 18.4 4.8v9.7a2.5 2.5 0 1 1-1.5-2.3V7.3l-7.9 1.85v8.35Z" fill="currentColor"/>
+        </svg>
+        <img data-music-cover alt="" width="56" height="56">
+      </div>
+      <div class="capsule__now">
+        <strong data-music-title><%= __('music.loading') %></strong>
+        <span data-music-artist></span>
+      </div>
+      <a class="capsule__all" href="<%= url_for('/music/') %>" data-music-all aria-label="<%= __('music.playlist') %>">
+        <span><%= __('music.playlist') %></span>
+        <span aria-hidden="true">↗</span>
+      </a>
     </div>
-    <div class="capsule__now">
-      <small><%= __('music.now') %></small>
-      <strong data-music-title><%= __('music.loading') %></strong>
-      <span data-music-artist></span>
+
+    <div class="capsule__progress music-scrubber">
+      <input class="music-slider" type="range" min="0" max="1000" value="0" step="1" data-music-progress aria-label="<%= __('music.progress') %>">
+      <div class="music-scrubber__times">
+        <span data-music-current>0:00</span>
+        <span data-music-duration>0:00</span>
+      </div>
     </div>
-    <div class="capsule__progress">
-      <input type="range" min="0" max="1000" value="0" step="1" data-music-progress aria-label="<%= __('music.now') %>">
-      <span data-music-time>0:00 / 0:00</span>
-    </div>
+
     <div class="capsule__controls">
       <button type="button" data-music-prev aria-label="<%= __('music.prev') %>">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 6l-9 6 9 6V6Z"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <rect x="4" y="5.5" width="2.2" height="13" rx="1.1"/>
+          <path d="M19.5 6.8a1.2 1.2 0 0 0-1.85-1L8.1 11a1.2 1.2 0 0 0 0 2l9.55 5.2a1.2 1.2 0 0 0 1.85-1V6.8Z"/>
+        </svg>
       </button>
-      <button class="capsule__play" type="button" data-music-play aria-label="<%= __('music.play') %>">
-        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
-        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h3v14H8zM13 5h3v14h-3z"/></svg>
+      <button class="capsule__play" type="button" data-music-play aria-label="<%= __('music.play') %>" aria-pressed="false">
+        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M8.2 5.4a1.2 1.2 0 0 1 1.82-1.02l10.2 6.2a1.2 1.2 0 0 1 0 2.04l-10.2 6.2A1.2 1.2 0 0 1 8.2 17.8V5.4Z"/>
+        </svg>
+        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <rect x="6.5" y="5" width="3.8" height="14" rx="1.2"/>
+          <rect x="13.7" y="5" width="3.8" height="14" rx="1.2"/>
+        </svg>
       </button>
       <button type="button" data-music-next aria-label="<%= __('music.next') %>">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 6l9 6-9 6V6Z"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <rect x="17.8" y="5.5" width="2.2" height="13" rx="1.1"/>
+          <path d="M4.5 6.8a1.2 1.2 0 0 1 1.85-1l9.55 5.2a1.2 1.2 0 0 1 0 2l-9.55 5.2a1.2 1.2 0 0 1-1.85-1V6.8Z"/>
+        </svg>
       </button>
-      <label class="capsule__vol">
+      <label class="capsule__vol music-vol">
         <%- lume_icon('volume') %>
-        <input type="range" min="0" max="100" value="70" step="1" data-music-volume aria-label="<%= __('music.volume') %>">
+        <input class="music-slider music-slider--vol" type="range" min="0" max="100" value="70" step="1" data-music-volume aria-label="<%= __('music.volume') %>">
       </label>
-      <a class="capsule__all" href="<%= url_for('/music/') %>" data-music-all><%= __('music.playlist') %></a>
     </div>
   </div>
 
   <button class="capsule__pill" type="button" data-music-toggle aria-expanded="false" aria-label="<%= __('a11y.music') %>">
     <span class="capsule__disc">
-      <img data-music-disc alt="" width="32" height="32">
+      <svg class="capsule__placeholder capsule__placeholder--disc" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M9 17.5a2.5 2.5 0 1 1-1.5-2.3V6.8a1.2 1.2 0 0 1 .93-1.17l8.5-2A1.2 1.2 0 0 1 18.4 4.8v9.7a2.5 2.5 0 1 1-1.5-2.3V7.3l-7.9 1.85v8.35Z" fill="currentColor"/>
+      </svg>
+      <img data-music-disc alt="" width="34" height="34">
     </span>
     <span class="capsule__label">
       <b data-music-pill><%= __('music.capsule') %></b>
-      <small>LUME RADIO</small>
+      <small data-music-pill-artist><%= __('music.title') %></small>
     </span>
     <span class="capsule__eq" aria-hidden="true"><i></i><i></i><i></i></span>
   </button>
