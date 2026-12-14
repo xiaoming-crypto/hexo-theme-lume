@@ -22,16 +22,6 @@ a11y:
   tags: 文章标签
   pagination: 分页
 
-intro:
-  label: 站点开屏动画
-  skip: 点击任意处或按 Esc 跳过
-
-theme:
-  dark: 已切换为深色模式
-  light: 已切换为浅色模式
-  darkAuto: 已切回深色（跟随系统）
-  lightAuto: 已切回浅色（跟随系统）
-
 action:
   copy: 复制
   copied: 已复制
@@ -57,6 +47,8 @@ home:
   more: 继续阅读
   since: 年至今
   pageOf: "第 %s / %s 页"
+  projects: 精选作品
+  projectsNote: 持续维护的开源主题与实践
 
 stats:
   posts: 篇文章
@@ -189,17 +181,6 @@ friends:
   recommend: 推荐
   visit: 去看看
   loading: 正在加载友邻最新文章…
-
-ctx:
-  label: 快捷菜单
-  head: 快捷操作
-  openTab: 在新标签页打开
-  copyLink: 复制链接地址
-  copySelection: 复制选中文字
-  chars: 字
-  openImage: 在新标签页查看图片
-  copyImage: 复制图片地址
-  copyPage: 复制页面链接
 
 error:
   title: 页面未找到

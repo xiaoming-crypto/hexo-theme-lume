@@ -24,7 +24,12 @@
   if (!heading && config.subtitle) pageTitle = config.title + ' — ' + config.subtitle;
 
   const description = pd.description || (pd.excerpt ? strip_html(pd.excerpt) : (config.description || ''));
-  const canonical = full_url_for((!pd.path || pd.path === 'index.html') ? '/' : pd.path);
+  const cleanPath = p => {
+    const raw = String(p || '');
+    if (!raw || raw === 'index.html' || raw === '/index.html') return '/';
+    return raw.replace(/(^|\/)index\.html$/i, '$1') || '/';
+  };
+  const canonical = full_url_for(cleanPath(pd.path));
   const cover = pd.cover || seo.ogImage;
   const ogImage = cover ? (/^https?:\/\//i.test(cover) ? cover : full_url_for(cover)) : '';
   const robots = (layout === 'search' || layout === '404')
@@ -42,13 +47,18 @@
 
   const isPost = layout === 'post';
   const isAbout = pd.type === 'about';
-  const isHomeFirst = (!layout || layout === 'index') && (!pd.current || pd.current === 1);
   const isCollection = !!(
     pd.archive ||
     typeof pd.category === 'string' ||
     typeof pd.tag === 'string' ||
     ((!layout || layout === 'index') && pd.current > 1)
   );
+  const isHomeFirst =
+    !isCollection &&
+    !isPost &&
+    !isAbout &&
+    (!layout || layout === 'index') &&
+    (!pd.current || pd.current === 1);
   const isoDate = pd.date ? (pd.date.toISOString ? pd.date.toISOString() : pd.date) : '';
   const isoUpdated = pd.updated ? (pd.updated.toISOString ? pd.updated.toISOString() : pd.updated) : isoDate;
   const authorName = pd.author || config.author || config.title;
@@ -90,7 +100,7 @@
         '@type': 'ListItem',
         position: 2,
         name: catObjects[0].name,
-        item: full_url_for(catObjects[0].path)
+        item: full_url_for(cleanPath(catObjects[0].path))
       });
     }
     breadcrumbItems.push({
@@ -159,8 +169,8 @@
 <meta data-managed-meta name="author" content="<%= authorName %>">
 <meta data-managed-meta name="robots" content="<%= robots %>">
 <link data-managed-meta rel="canonical" href="<%= canonical %>">
-<% if (pd.prev && typeof pd.prev_link === 'string') { %><link data-managed-meta rel="prev" href="<%= full_url_for(pd.prev_link || '/') %>"><% } %>
-<% if (pd.next && pd.next_link) { %><link data-managed-meta rel="next" href="<%= full_url_for(pd.next_link) %>"><% } %>
+<% if (pd.prev && typeof pd.prev_link === 'string') { %><link data-managed-meta rel="prev" href="<%= full_url_for(cleanPath(pd.prev_link || '/')) %>"><% } %>
+<% if (pd.next && pd.next_link) { %><link data-managed-meta rel="next" href="<%= full_url_for(cleanPath(pd.next_link)) %>"><% } %>
 <% if (keywords) { %><meta data-managed-meta name="keywords" content="<%= keywords %>"><% } %>
 
 <meta data-managed-meta property="og:type" content="<%= isPost ? 'article' : (isAbout ? 'profile' : 'website') %>">
@@ -187,8 +197,11 @@
 <% if (ogImage) { %><meta data-managed-meta name="twitter:image" content="<%= ogImage %>"><% } %>
 
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f5f7">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8f8f6">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0b0d">
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.min.css" crossorigin data-font-preload>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono@5/index.min.css" crossorigin data-font-preload>
+<script>document.querySelectorAll('link[data-font-preload]').forEach(function(l){var s=document.createElement('link');s.rel='stylesheet';s.href=l.href;s.crossOrigin='anonymous';document.head.appendChild(s);});</script>
 
 <% if (theme.favicon) { %><link rel="icon" href="<%= url_for(theme.favicon) %>"><% } %>
 <% if (theme.appleTouchIcon) { %><link rel="apple-touch-icon" href="<%= url_for(theme.appleTouchIcon) %>"><% } %>
@@ -196,16 +209,3 @@
 <% if (theme.rss) { %><link rel="alternate" type="application/atom+xml" title="<%= config.title %>" href="<%= url_for(theme.rss) %>"><% } %>
 
 <script data-managed-meta type="application/ld+json"><%- JSON.stringify(graph).replace(/<\//g, '<\\/') %></script>
-
-<% if (theme.analytics && theme.analytics.google) { %>
-<script async src="https://www.googletagmanager.com/gtag/js?id=<%= theme.analytics.google %>"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', '<%= theme.analytics.google %>');
-</script>
-<% } %>
-<% if (theme.analytics && theme.analytics.umami && theme.analytics.umami.src && theme.analytics.umami.websiteId) { %>
-<script defer src="<%= theme.analytics.umami.src %>" data-website-id="<%= theme.analytics.umami.websiteId %>"></script>
-<% } %>

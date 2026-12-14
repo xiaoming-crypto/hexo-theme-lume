@@ -22,16 +22,6 @@ a11y:
   tags: Post tags
   pagination: Pagination
 
-intro:
-  label: Site opening animation
-  skip: Click anywhere or press Esc to skip
-
-theme:
-  dark: Switched to dark mode
-  light: Switched to light mode
-  darkAuto: Back to dark (following system)
-  lightAuto: Back to light (following system)
-
 action:
   copy: Copy
   copied: Copied
@@ -57,6 +47,8 @@ home:
   more: Keep reading
   since: — now
   pageOf: "Page %s of %s"
+  projects: Selected works
+  projectsNote: Open-source themes & ongoing builds
 
 stats:
   posts: posts
@@ -189,17 +181,6 @@ friends:
   recommend: Recommended
   visit: Visit
   loading: Loading recent posts from friends…
-
-ctx:
-  label: Quick menu
-  head: Quick actions
-  openTab: Open in new tab
-  copyLink: Copy link address
-  copySelection: Copy selection
-  chars: chars
-  openImage: Open image in new tab
-  copyImage: Copy image address
-  copyPage: Copy page link
 
 error:
   title: Page not found

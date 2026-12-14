@@ -2,6 +2,24 @@
 
 Lume 的版本号按里程碑与功能演进递增。第一个公开版本为 `0.13.0`。
 
+## 2.1.0 — 2026-12-14
+
+全面重塑为**极简编辑出版（Minimalist Editorial）**视觉体系，大幅精简重度干扰特性，并补全现代 Web 稳定性与构建期性能工程：
+
+- **极简编辑视觉系统与克制交互**：
+  - 确立 Warm Porcelain（`#f8f8f6` / `#fcfcfb`）与 Obsidian Ink（`#0b0b0d` / `#141417`）双色系统，搭配深钴蓝（`#1f56d8` / `#6b9eff`）克制点缀；顶栏/页脚升级为自适应单色几何 SVG 徽标。
+  - 彻底移除黑幕开屏动画与合成鼓点（`intro.ejs`）、未启用的 Giscus / Waline 评论分枝、卡片悬停窥视（`peek`）、首屏滚轮吸附（`heroSnap`）、主题切换波纹与弹窗 Toast、纸屑特效（`confetti`）、右键菜单、`mainTone` 主色提取与空白统计占位。
+  - 全站音乐胶囊默认进入 `is-dormant` 休眠态且首页不预请求接口，仅在 `/music/` 主动触发播放后随音频浮现；文章正文默认隐藏重复封面图（`post.showCover: false`，支持单篇 front-matter `cover_in_post: true` 显式开启）。
+- **跨平台排版、布局对称与细节精修**：
+  - 按单样式表规范异步加载 `Inter` 与 `JetBrains Mono` 可变字体，配合 `text-autospace: normal` 与中文字重阶梯；正文表格首列/表头禁止异常折行。
+  - 桌面端侧边目录升级为三级手风琴自动折叠（仅当前章节 `.is-branch-open` 展开）；修复单向文章翻页（`.post-nav--single`）、移除禁用态分页按钮、友链按数目自适应 2/3 列避免孤卡。
+- **首页「精选作品」策展与现代 Web 稳定性**：
+  - 首页新增可配置的 `projects` 精选作品策展带（三列紧凑卡片，移动端单列折叠）。
+  - `[data-reveal]` 收口至 `@media (prefers-reduced-motion: no-preference)` 并在减弱动效模式禁用 `::view-transition-*`；加固 PJAX `#main` 校验、残留过渡类名清理与焦点自动路由；新增 Twikoo 跨页 `commentSessionId` 会话隔离与防抖；样式表清理遗留变量别名并统一升级为 `oklab` 色彩混合；修复非首页 `canonical` / `og:url` 残留 `index.html` 与 `CollectionPage` JSON-LD 判定。
+- **按需拆包、构建期压缩与 QA 扩展**：
+  - 将 `extras.js` 拆分为核心壳层 + 按路由按需加载的 `source/js/music.js` 与 `source/js/friends.js`（含友链头像加载失败兜底）。
+  - 新增零依赖构建期过滤器 [scripts/assets.js](scripts/assets.js)（在 `after_generate` 自动压缩 CSS 与 JS），并将 [tools/qa.mjs](tools/qa.mjs) 扩展为 14 项检查（新增压缩后 JS 语法、构建后 CSS 完整性、全站 SEO / JSON-LD 与本地 `/img/` 完整性验证），同时更新 `tools/sync.mjs` 自动跳过 `.github` 目录。
+
 ## 2.0.1 — 2026-12-14
 
 - **开屏动画音效收口为纯正 Netflix 双拍低频鼓点**：重构 `createIntroSynth()`，移除流星风声、高音和弦与钟琴，聚焦「TA—DUM」两声拖长低频鼓点（双阶段低通暗场 `2.2s` 脉冲混响 + 次低频下潜 + D2/A2 低频余韵延伸，自然退场时保留 `0.48s` 平滑余尾）。

@@ -11,9 +11,6 @@
     viewTransitions: root.getAttribute('data-view-transitions') !== 'false',
     reveal: root.getAttribute('data-reveal-motion') !== 'false',
     parallax: root.getAttribute('data-parallax') !== 'false',
-    heroSnap: root.getAttribute('data-hero-snap') === 'true',
-    peek: root.getAttribute('data-peek') !== 'false',
-    ripple: root.getAttribute('data-ripple') !== 'false',
     codeLineNumbers: root.getAttribute('data-code-line-numbers') !== 'false',
     codeWrap: root.getAttribute('data-code-wrap') === 'true',
     codeCollapseLines: Number(root.getAttribute('data-code-collapse-lines')) || 0,
@@ -305,19 +302,8 @@
     if (button) button.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
   }
 
-  function syncGiscus(theme) {
-    var frame = $('iframe.giscus-frame');
-    if (!frame || !frame.contentWindow) return;
-    frame.contentWindow.postMessage(
-      { giscus: { setConfig: { theme: theme === 'dark' ? 'dark' : 'light' } } },
-      'https://giscus.app'
-    );
-  }
-
-  var themeChangeTimer = 0;
-
   function syncThemeColor(theme) {
-    var color = theme === 'dark' ? '#000000' : '#f5f5f7';
+    var color = theme === 'dark' ? '#0b0b0d' : '#f8f8f6';
     $$('meta[name="theme-color"]').forEach(function (meta) {
       meta.setAttribute('content', color);
     });
@@ -329,11 +315,12 @@
     syncThemeButton(theme);
     syncThemeColor(theme);
     if (!silent) storeTheme(theme);
-    syncGiscus(theme);
     if (typeof rerenderMermaid === 'function') rerenderMermaid(theme);
   }
 
-  function toggleTheme(event) {
+  var themeChangeTimer = 0;
+
+  function toggleTheme() {
     window.clearTimeout(themeChangeTimer);
     themeChangeTimer = 0;
     if (activeViewTransition) {
@@ -354,8 +341,6 @@
     var next = currentTheme() === 'dark' ? 'light' : 'dark';
     var scheme = root.getAttribute('data-scheme') || 'auto';
     var matchSystem = scheme === 'auto' && next === systemTheme();
-    var x = event && typeof event.clientX === 'number' ? event.clientX : window.innerWidth - 48;
-    var y = event && typeof event.clientY === 'number' ? event.clientY : 48;
     var apply = function () {
       if (matchSystem) {
         clearStoredTheme();
@@ -364,18 +349,10 @@
         setTheme(next, false);
       }
     };
-    var toastText = matchSystem
-      ? (next === 'dark'
-        ? label('theme-dark-auto', 'Back to dark (following system)')
-        : label('theme-light-auto', 'Back to light (following system)'))
-      : (next === 'dark'
-        ? label('theme-dark', 'Switched to dark mode')
-        : label('theme-light', 'Switched to light mode'));
 
     var runInstantFallback = function () {
       root.classList.add('is-theme-changing');
       apply();
-      showToast(toastText);
       var myToken = ++themeChangeTimer;
       window.requestAnimationFrame(function () {
         window.requestAnimationFrame(function () {
@@ -388,38 +365,12 @@
     };
 
     if (!reduceMotion && typeof document.startViewTransition === 'function') {
-      var useRipple = !!flags.ripple;
-      root.classList.add('is-theme-changing', 'theme-vt');
-      if (!useRipple) root.classList.add('theme-vt--fade');
+      root.classList.add('is-theme-changing', 'theme-vt', 'theme-vt--fade');
       try {
         var transition = document.startViewTransition(apply);
         activeViewTransition = transition;
         if (transition.ready && typeof transition.ready.catch === 'function') {
-          if (useRipple) {
-            transition.ready
-              .then(function () {
-                var radius = Math.hypot(
-                  Math.max(x, window.innerWidth - x),
-                  Math.max(y, window.innerHeight - y)
-                );
-                root.animate(
-                  {
-                    clipPath: [
-                      'circle(0px at ' + x + 'px ' + y + 'px)',
-                      'circle(' + radius + 'px at ' + x + 'px ' + y + 'px)'
-                    ]
-                  },
-                  {
-                    duration: 380,
-                    easing: 'cubic-bezier(.22,1,.36,1)',
-                    pseudoElement: '::view-transition-new(root)'
-                  }
-                );
-              })
-              .catch(function () {});
-          } else {
-            transition.ready.catch(function () {});
-          }
+          transition.ready.catch(function () {});
         }
         if (transition.updateCallbackDone && typeof transition.updateCallbackDone.catch === 'function') {
           transition.updateCallbackDone.catch(function () {});
@@ -430,7 +381,6 @@
             if (activeViewTransition === transition) activeViewTransition = null;
             root.classList.remove('theme-vt', 'theme-vt--fade', 'is-theme-changing');
           });
-        showToast(toastText);
       } catch (error) {
         activeViewTransition = null;
         root.classList.remove('theme-vt', 'theme-vt--fade');
@@ -740,7 +690,7 @@
             revealObserver.unobserve(entry.target);
           });
         },
-        { rootMargin: '0px 0px 48px 0px', threshold: 0 }
+        { rootMargin: '0px 0px 140px 0px', threshold: 0 }
       );
     }
 
@@ -833,114 +783,6 @@
       node.setAttribute('data-anim-paused', visible && !document.hidden ? 'false' : 'true');
       ambientObserver.observe(node);
     });
-  }
-
-  /* Cursor cover peek ---------------------------------------- */
-  function initPeek() {
-    if (!flags.peek) return;
-    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-
-    var peek = $('[data-peek]');
-    if (!peek) return;
-    var image = $('[data-peek-img]', peek);
-    var F = fluid();
-    var state = { shown: false };
-    var width = 280;
-    var height = 192;
-
-    var spring = F ? F.createSpring2D({
-      x: 0,
-      y: 0,
-      damping: 1.0,
-      response: 0.24,
-      precision: 0.3,
-      velPrecision: 1,
-      onUpdate: function (x, y) {
-        peek.style.setProperty('--x', x.toFixed(1) + 'px');
-        peek.style.setProperty('--y', y.toFixed(1) + 'px');
-      }
-    }) : null;
-
-    function place(event) {
-      var gap = 28;
-      var cx = event.clientX + gap + width / 2;
-      if (cx + width / 2 > window.innerWidth - 18) {
-        cx = event.clientX - gap - width / 2;
-      }
-      var cy = clamp(event.clientY, height / 2 + 18, window.innerHeight - height / 2 - 18);
-      if (!state.shown) {
-        state.shown = true;
-        if (spring) {
-          spring.jump(cx, cy);
-        } else {
-          peek.style.setProperty('--x', cx + 'px');
-          peek.style.setProperty('--y', cy + 'px');
-        }
-      } else if (spring) {
-        spring.setTarget(cx, cy);
-      } else {
-        peek.style.setProperty('--x', cx + 'px');
-        peek.style.setProperty('--y', cy + 'px');
-      }
-    }
-
-    function show(entry, event) {
-      var src = entry.getAttribute('data-cover');
-      if (!src) return;
-      if (image.getAttribute('src') !== src) {
-        image.classList.remove('is-loaded');
-        image.src = src;
-        if (image.complete && image.naturalWidth) image.classList.add('is-loaded');
-      }
-      peek.classList.add('is-on');
-      place(event);
-    }
-
-    function hide() {
-      state.shown = false;
-      peek.classList.remove('is-on');
-      if (spring) spring.stop();
-    }
-
-    document.addEventListener(
-      'pointerover',
-      function (event) {
-        if (event.pointerType && event.pointerType !== 'mouse') return;
-        var entry = event.target.closest ? event.target.closest('.entry[data-cover]') : null;
-        if (!entry) return;
-        if (event.relatedTarget && entry.contains(event.relatedTarget)) return;
-        show(entry, event);
-      },
-      { passive: true }
-    );
-
-    document.addEventListener(
-      'pointerout',
-      function (event) {
-        var entry = event.target.closest ? event.target.closest('.entry[data-cover]') : null;
-        if (!entry) return;
-        if (event.relatedTarget && entry.contains(event.relatedTarget)) return;
-        hide();
-      },
-      { passive: true }
-    );
-
-    document.addEventListener(
-      'pointermove',
-      function (event) {
-        if (!state.shown) return;
-        place(event);
-      },
-      { passive: true }
-    );
-
-    window.addEventListener('scroll', hide, { passive: true });
-
-    if (image) {
-      image.addEventListener('load', function () {
-        image.classList.add('is-loaded');
-      });
-    }
   }
 
   /* Images, tables, code, TOC, comments ----------------------- */
@@ -1457,6 +1299,7 @@
 
     var item = items[targetIndex];
     lightboxState.triggerEl = item ? item.el : null;
+    lightboxState.img.hidden = false;
     lightboxState.img.src = item.src;
     lightboxState.img.alt = item.caption || '';
 
@@ -1567,6 +1410,10 @@
       dialog.style.removeProperty('--lb-backdrop');
       dialog.style.removeProperty('--lb-ui');
       if (dialog.open) dialog.close();
+      if (img) {
+        img.hidden = true;
+        img.removeAttribute('src');
+      }
       body.classList.remove('lightbox-open');
       if (thumbEl && document.body.contains(thumbEl)) {
         try {
@@ -2101,9 +1948,6 @@
           button.setAttribute('data-state', ok ? 'copied' : 'failed');
           buttonLabel.textContent = ok ? copiedLabel : failedLabel;
           if (ok && F) F.haptic('success');
-          if (ok && window.LumeExtras && typeof window.LumeExtras.celebrate === 'function') {
-            window.LumeExtras.celebrate(button);
-          }
           resetTimer = window.setTimeout(function () {
             resetTimer = null;
             if (!document.body.contains(button)) return;
@@ -2150,9 +1994,6 @@
         btn.classList.add('is-done');
         if (textEl) textEl.textContent = label('copied', 'Copied');
         showToast(copiedMsg);
-        if (window.LumeExtras && typeof window.LumeExtras.celebrate === 'function') {
-          window.LumeExtras.celebrate(btn);
-        }
         resetTimer = window.setTimeout(function () {
           btn.classList.remove('is-done');
           if (textEl) textEl.textContent = defaultText;
@@ -2871,6 +2712,11 @@
       link.classList.remove('is-active');
       link.removeAttribute('aria-current');
     });
+    if (tocState.list) {
+      $$('.toc-level-2.is-branch-open', tocState.list).forEach(function (item) {
+        item.classList.remove('is-branch-open');
+      });
+    }
     var group = tocState.map.get(heading);
     if (!group) {
       if (tocState.list) tocState.list.classList.remove('has-indicator');
@@ -2879,6 +2725,10 @@
     group.forEach(function (link) {
       link.classList.add('is-active');
       link.setAttribute('aria-current', 'true');
+      if (tocState.list && tocState.list.contains(link)) {
+        var branch = link.closest ? link.closest('.toc-level-2') : null;
+        if (branch) branch.classList.add('is-branch-open');
+      }
     });
     updateTOCIndicator(!!force);
 
@@ -3078,6 +2928,31 @@
   }
 
   var twikooPromise = null;
+  var commentSessionId = 0;
+  var commentsObserver = null;
+  var commentsTimer = 0;
+  var commentsDebounce = 0;
+  var visitorObserver = null;
+
+  function cleanupComments() {
+    commentSessionId += 1;
+    if (commentsObserver) {
+      commentsObserver.disconnect();
+      commentsObserver = null;
+    }
+    if (visitorObserver) {
+      visitorObserver.disconnect();
+      visitorObserver = null;
+    }
+    if (commentsTimer) {
+      window.clearTimeout(commentsTimer);
+      commentsTimer = 0;
+    }
+    if (commentsDebounce) {
+      window.clearTimeout(commentsDebounce);
+      commentsDebounce = 0;
+    }
+  }
 
   function loadTwikooScript(cdn) {
     if (window.twikoo) return Promise.resolve(window.twikoo);
@@ -3112,31 +2987,22 @@
     return twikooPromise;
   }
 
-  var walineInstance = null;
-
-  function destroyWaline() {
-    if (walineInstance && typeof walineInstance.destroy === 'function') {
-      try {
-        walineInstance.destroy();
-      } catch (error) {
-        /* ignore */
-      }
-    }
-    walineInstance = null;
-  }
-
   function initComments() {
+    cleanupComments();
     var container = $('[data-comments]');
     if (!container || container.hasAttribute('data-comments-ready')) return;
     var mount = $('[data-comments-mount]', container);
     if (!mount) return;
     container.setAttribute('data-comments-ready', '1');
-    destroyWaline();
+    var session = commentSessionId;
+    var targetPath = window.location.pathname;
 
-    var provider = container.getAttribute('data-provider') || 'giscus';
+    function isActiveSession() {
+      return session === commentSessionId && document.body.contains(container) && document.body.contains(mount);
+    }
 
     function showCommentError() {
-      if (!document.body.contains(mount)) return;
+      if (!isActiveSession()) return;
       mount.innerHTML = '';
       var err = document.createElement('p');
       err.className = 'comments__error';
@@ -3157,33 +3023,40 @@
       };
 
       if (reveal() || !('MutationObserver' in window)) return;
-      var observer = new window.MutationObserver(function () {
-        if (reveal()) observer.disconnect();
+      visitorObserver = new window.MutationObserver(function () {
+        if (!isActiveSession() || reveal()) {
+          if (visitorObserver) {
+            visitorObserver.disconnect();
+            visitorObserver = null;
+          }
+        }
       });
-      observer.observe(countNode, { childList: true, characterData: true, subtree: true });
+      visitorObserver.observe(countNode, { childList: true, characterData: true, subtree: true });
     }
 
     function initTwikoo() {
       var envId = container.getAttribute('data-env-id');
-      if (!envId) return;
+      if (!envId || !isActiveSession()) return;
       var countEl = $('[data-comment-count]');
       var countWrap = $('[data-comment-count-wrap]');
 
       loadTwikooScript(container.getAttribute('data-cdn'))
         .then(function (twikoo) {
+          if (!isActiveSession()) return;
           observeVisitorCount();
           twikoo.init({
             envId: envId,
             el: mount,
             region: container.getAttribute('data-region') || undefined,
             lang: container.getAttribute('data-lang') || 'zh-CN',
-            path: window.location.pathname
+            path: targetPath
           });
 
           if (countEl && typeof twikoo.getCommentsCount === 'function') {
             twikoo
-              .getCommentsCount({ envId: envId, urls: [window.location.pathname], includeReply: false })
+              .getCommentsCount({ envId: envId, urls: [targetPath], includeReply: false })
               .then(function (result) {
+                if (!isActiveSession()) return;
                 var row = result && result[0];
                 if (!row) return;
                 countEl.textContent = String(row.count || 0);
@@ -3195,64 +3068,6 @@
         .catch(showCommentError);
     }
 
-    function initGiscus() {
-      var script = document.createElement('script');
-      script.src = 'https://giscus.app/client.js';
-      script.async = true;
-      script.crossOrigin = 'anonymous';
-
-      var attributes = {
-        'data-repo': container.getAttribute('data-repo'),
-        'data-repo-id': container.getAttribute('data-repo-id'),
-        'data-category': container.getAttribute('data-category'),
-        'data-category-id': container.getAttribute('data-category-id'),
-        'data-mapping': container.getAttribute('data-mapping'),
-        'data-strict': container.getAttribute('data-strict'),
-        'data-reactions-enabled': container.getAttribute('data-reactions-enabled'),
-        'data-emit-metadata': '0',
-        'data-input-position': container.getAttribute('data-input-position'),
-        'data-theme': currentTheme() === 'dark' ? 'dark' : 'light',
-        'data-lang': container.getAttribute('data-lang'),
-        'data-loading': 'lazy'
-      };
-
-      Object.keys(attributes).forEach(function (key) {
-        if (attributes[key]) script.setAttribute(key, attributes[key]);
-      });
-
-      mount.appendChild(script);
-    }
-
-    function initWaline() {
-      var serverURL = container.getAttribute('data-server-url');
-      if (!serverURL) return;
-      var cssUrl = container.getAttribute('data-waline-css') || 'https://cdn.jsdelivr.net/npm/@waline/client@3/dist/waline.css';
-      var jsUrl = container.getAttribute('data-waline-js') || 'https://cdn.jsdelivr.net/npm/@waline/client@3/dist/waline.umd.js';
-      if (cssUrl) loadExternalStyle(cssUrl);
-
-      loadExternalScript(jsUrl)
-        .then(function () {
-          if (!document.body.contains(mount)) return;
-          var walineApi = window.Waline && (typeof window.Waline.init === 'function' ? window.Waline : window.Waline.default);
-          if (!walineApi || typeof walineApi.init !== 'function') {
-            throw new Error('Waline unavailable');
-          }
-          destroyWaline();
-          walineInstance = walineApi.init({
-            el: mount,
-            serverURL: serverURL,
-            path: window.location.pathname,
-            lang: container.getAttribute('data-lang') || 'zh-CN',
-            dark: 'html[data-theme="dark"]',
-            reaction: container.getAttribute('data-waline-reaction') === 'true',
-            pageview: container.getAttribute('data-waline-pageview') === 'true',
-            comment: container.getAttribute('data-waline-comment') === 'true'
-          });
-        })
-        .catch(showCommentError);
-    }
-
-    var load = provider === 'twikoo' ? initTwikoo : (provider === 'waline' ? initWaline : initGiscus);
     var started = false;
 
     if (!mount.childNodes.length) {
@@ -3263,29 +3078,33 @@
     }
 
     function run() {
-      if (started) return;
+      if (started || !isActiveSession()) return;
       started = true;
       var placeholder = mount.querySelector('.comments__loading');
       if (placeholder) placeholder.remove();
-      load();
+      initTwikoo();
     }
 
     if (container.getAttribute('data-lazyload') !== 'false' && 'IntersectionObserver' in window) {
-      var observer = new IntersectionObserver(
+      commentsObserver = new IntersectionObserver(
         function (entries) {
           if (!entries[0].isIntersecting) return;
-          observer.disconnect();
-          run();
+          if (commentsObserver) {
+            commentsObserver.disconnect();
+            commentsObserver = null;
+          }
+          window.clearTimeout(commentsDebounce);
+          commentsDebounce = window.setTimeout(run, 180);
         },
         { rootMargin: '1200px' }
       );
-      observer.observe(container);
+      commentsObserver.observe(container);
     } else {
       run();
     }
 
-    window.setTimeout(function () {
-      if (!started && document.body.contains(container)) run();
+    commentsTimer = window.setTimeout(function () {
+      if (!started && isActiveSession()) run();
     }, 2500);
   }
 
@@ -3920,23 +3739,6 @@
     };
   })();
 
-  function trackPageView() {
-    try {
-      if (typeof window.gtag === 'function') {
-        window.gtag('event', 'page_view', {
-          page_path: window.location.pathname + window.location.search,
-          page_location: window.location.href,
-          page_title: document.title
-        });
-      }
-      if (window.umami && typeof window.umami.track === 'function') {
-        window.umami.track();
-      }
-    } catch (error) {
-      /* ignore */
-    }
-  }
-
   function isEligible(link) {
     if (!link) return false;
     if (link.getAttribute('target') && link.getAttribute('target') !== '_self') return false;
@@ -4153,13 +3955,14 @@
   }
 
   function focusHeading(main) {
+    if (!main) return;
     var heading = main.querySelector('h1');
-    if (!heading) return;
-    heading.setAttribute('tabindex', '-1');
+    var target = heading || main;
+    if (heading) heading.setAttribute('tabindex', '-1');
     try {
-      heading.focus({ preventScroll: true });
+      target.focus({ preventScroll: true });
     } catch (error) {
-      heading.focus();
+      target.focus();
     }
   }
 
@@ -4174,6 +3977,7 @@
     closeSearchNow(true);
     closeLightbox(0, 0, true);
     tocDrawerApi.close(true);
+    cleanupComments();
     var seq = ++navSeq;
     if (navController) {
       try {
@@ -4223,7 +4027,6 @@
 
     function applySwap(parsed, newMain, targetScroll, useVT) {
       updateHead(parsed);
-      destroyWaline();
 
       var main = document.getElementById('main');
       main.innerHTML = newMain.innerHTML;
@@ -4243,7 +4046,7 @@
       initPage({
         skipNav: false,
         instantReveal: targetScroll > 0,
-        instantAboveFold: !!useVT && targetScroll === 0
+        instantAboveFold: targetScroll === 0
       });
       if (targetScroll > 0) {
         window.requestAnimationFrame(function () {
@@ -4253,7 +4056,6 @@
         });
       }
       focusHeading(main);
-      trackPageView();
       progressBar.done();
     }
 
@@ -4262,13 +4064,27 @@
         if (seq !== navSeq) return;
         var parsed = new window.DOMParser().parseFromString(html, 'text/html');
         var newMain = parsed.querySelector('#main');
-        if (!newMain) throw new Error('Missing main');
+        if (!newMain || !newMain.innerHTML || !newMain.innerHTML.trim()) {
+          throw new Error('Missing or empty main');
+        }
 
         if (options.push !== false) {
           window.history.pushState({ url: url, scrollY: 0 }, '', url);
         }
 
         var targetScroll = options.scroll || 0;
+        if (activeViewTransition) {
+          try {
+            if (typeof activeViewTransition.skipTransition === 'function') {
+              activeViewTransition.skipTransition();
+            }
+          } catch (error) {
+            /* ignore */
+          }
+          activeViewTransition = null;
+        }
+        root.classList.remove('nav-vt', 'theme-vt', 'theme-vt--fade', 'is-theme-changing', 'is-leaving');
+
         var canVT =
           !isNavTabSwitch &&
           !reduceMotion &&
@@ -4277,18 +4093,6 @@
           typeof document.startViewTransition === 'function';
 
         if (canVT) {
-          if (activeViewTransition) {
-            try {
-              if (typeof activeViewTransition.skipTransition === 'function') {
-                activeViewTransition.skipTransition();
-              }
-            } catch (error) {
-              /* ignore */
-            }
-            activeViewTransition = null;
-          }
-          root.classList.remove('theme-vt', 'theme-vt--fade', 'is-theme-changing');
-
           var currentVtId = ++vtSeq;
           var swapped = false;
           var runSwap = function (useVT) {
@@ -4312,6 +4116,9 @@
               if (currentVtId === vtSeq) root.classList.remove('nav-vt');
               if (seq === navSeq) {
                 updateTOCIndicator(true);
+                if (document.activeElement === document.body) {
+                  focusHeading(document.getElementById('main'));
+                }
               }
             };
             vt.finished.then(finishVT, finishVT);
@@ -4328,7 +4135,6 @@
           }
         }
 
-        root.classList.remove('is-leaving');
         applySwap(parsed, newMain, targetScroll, false);
       })
       .catch(function (error) {
@@ -4705,7 +4511,6 @@
   /* Page lifecycle ------------------------------------------- */
   function initPage(options) {
     options = options || {};
-    document.documentElement.classList.toggle('has-hero', !!document.querySelector('.hero'));
     initReveal(document, {
       instant: !!options.instantReveal,
       instantAboveFold: !!options.instantAboveFold
@@ -4803,67 +4608,6 @@
     }
   }
 
-  function initHeroSnap() {
-    if (!flags.heroSnap) return;
-    var activeSnapDir = 0;
-    var snapIdleTimer = 0;
-
-    var cancelSnap = function () {
-      window.clearTimeout(snapIdleTimer);
-      snapIdleTimer = 0;
-      activeSnapDir = 0;
-    };
-    window.addEventListener('touchstart', cancelSnap, { passive: true });
-    window.addEventListener('pointerdown', cancelSnap, { passive: true });
-    window.addEventListener('scroll', function () {
-      if (!activeSnapDir) return;
-      window.clearTimeout(snapIdleTimer);
-      snapIdleTimer = window.setTimeout(cancelSnap, 120);
-    }, { passive: true });
-    if ('onscrollend' in window) {
-      window.addEventListener('scrollend', cancelSnap, { passive: true });
-    }
-
-    window.addEventListener(
-      'wheel',
-      function (event) {
-        if (reduceMotion || event.ctrlKey) return;
-        if (!document.documentElement.classList.contains('has-hero')) return;
-        if (document.body.classList.contains('menu-open')) return;
-
-        if (activeSnapDir !== 0) {
-          if ((activeSnapDir > 0 && event.deltaY < -4) || (activeSnapDir < 0 && event.deltaY > 4)) {
-            activeSnapDir = 0;
-            return;
-          }
-          event.preventDefault();
-          return;
-        }
-
-        var hero = $('.hero');
-        var feed = document.getElementById('latest');
-        if (!hero || !feed) return;
-        if (hero.offsetHeight > window.innerHeight + 8) return;
-
-        var y = window.pageYOffset;
-        var snapOffset = parseInt(window.getComputedStyle(feed).scrollMarginTop, 10) || 96;
-        var feedTop = feed.getBoundingClientRect().top + y - snapOffset;
-        var target = Math.max(0, feedTop);
-
-        if (y <= 4 && event.deltaY > 24) {
-          event.preventDefault();
-          activeSnapDir = 1;
-          window.scrollTo({ top: target, behavior: 'smooth' });
-        } else if (event.deltaY < -24 && Math.abs(y - target) < 110) {
-          event.preventDefault();
-          activeSnapDir = -1;
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-      },
-      { passive: false }
-    );
-  }
-
   var mainResizeObserver = null;
   var mainObservedEl = null;
   var lastMainWidth = -1;
@@ -4931,440 +4675,10 @@
     }
   }
 
-  function initHardReloadGuard() {
-    window.addEventListener(
-      'keydown',
-      function (event) {
-        if (!event) return;
-        var key = String(event.key || '').toLowerCase();
-        var isF5Hard = (event.key === 'F5' || event.keyCode === 116) && (event.ctrlKey || event.shiftKey || event.metaKey);
-        var isRHard = key === 'r' && (event.ctrlKey || event.metaKey) && event.shiftKey;
-        if (isF5Hard || isRHard) {
-          try {
-            window.sessionStorage.setItem('lume-intro-force', String(Date.now()));
-          } catch (error) {
-            /* ignore */
-          }
-        }
-      },
-      true
-    );
-  }
-
-  function createIntroSynth() {
-    var AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return null;
-    var ctx = null;
-    try {
-      ctx = new AudioCtx();
-    } catch (error) {
-      return null;
-    }
-
-    var compressor = null;
-    var masterGain = null;
-    var dryBus = null;
-    var wetBus = null;
-    var convolver = null;
-    var graphReady = false;
-    var played = false;
-    var closed = false;
-    var closeTimer = 0;
-
-    function buildImpulseBuffer(seconds) {
-      var rate = ctx.sampleRate || 44100;
-      var length = Math.max(1, Math.floor(rate * seconds));
-      var impulse = ctx.createBuffer(2, length, rate);
-      var ch;
-      var i;
-      for (ch = 0; ch < 2; ch += 1) {
-        var data = impulse.getChannelData(ch);
-        var lp1 = 0;
-        var lp2 = 0;
-        for (i = 0; i < length; i += 1) {
-          var frac = 1 - i / length;
-          var env = Math.pow(frac, 2.05);
-          if (i < rate * 0.045) env *= 0.6;
-          var white = Math.random() * 2 - 1;
-          lp1 = lp1 * 0.88 + white * 0.12;
-          lp2 = lp2 * 0.84 + lp1 * 0.16;
-          data[i] = lp2 * env;
-        }
-      }
-      return impulse;
-    }
-
-    function ensureGraph() {
-      if (graphReady || closed) return graphReady;
-      try {
-        compressor = ctx.createDynamicsCompressor();
-        compressor.threshold.setValueAtTime(-12, ctx.currentTime);
-        compressor.knee.setValueAtTime(14, ctx.currentTime);
-        compressor.ratio.setValueAtTime(4, ctx.currentTime);
-        compressor.attack.setValueAtTime(0.004, ctx.currentTime);
-        compressor.release.setValueAtTime(0.25, ctx.currentTime);
-        compressor.connect(ctx.destination);
-
-        masterGain = ctx.createGain();
-        masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
-        masterGain.connect(compressor);
-
-        dryBus = ctx.createGain();
-        dryBus.gain.setValueAtTime(0.88, ctx.currentTime);
-        dryBus.connect(masterGain);
-
-        wetBus = ctx.createGain();
-        wetBus.gain.setValueAtTime(0.44, ctx.currentTime);
-        wetBus.connect(masterGain);
-
-        convolver = ctx.createConvolver();
-        convolver.buffer = buildImpulseBuffer(2.2);
-        convolver.connect(wetBus);
-
-        graphReady = true;
-      } catch (error) {
-        graphReady = false;
-      }
-      return graphReady;
-    }
-
-    function triggerDrumVoice(freqStart, freqEnd, sweepSec, type, startAt, dur, attackSec, peak, sendWet, filterStartHz, filterEndHz) {
-      var osc = ctx.createOscillator();
-      var gain = ctx.createGain();
-      var tail = osc;
-      osc.type = type || 'sine';
-      osc.frequency.setValueAtTime(freqStart, startAt);
-      if (freqEnd && freqEnd !== freqStart) {
-        osc.frequency.exponentialRampToValueAtTime(
-          Math.max(18, freqEnd),
-          startAt + (sweepSec || Math.min(dur * 0.65, 0.25))
-        );
-      }
-      if (filterStartHz) {
-        var filter = ctx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.Q.setValueAtTime(0.85, startAt);
-        filter.frequency.setValueAtTime(filterStartHz, startAt);
-        if (filterEndHz && filterEndHz !== filterStartHz) {
-          filter.frequency.exponentialRampToValueAtTime(
-            Math.max(60, filterEndHz),
-            startAt + Math.min(dur, 0.65)
-          );
-        }
-        osc.connect(filter);
-        tail = filter;
-      }
-      gain.gain.setValueAtTime(0.0001, startAt);
-      gain.gain.linearRampToValueAtTime(peak, startAt + Math.max(0.004, attackSec || 0.01));
-      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
-      tail.connect(gain);
-      gain.connect(dryBus);
-      if (sendWet && convolver) {
-        var wetSend = ctx.createGain();
-        wetSend.gain.setValueAtTime(sendWet, startAt);
-        gain.connect(wetSend);
-        wetSend.connect(convolver);
-      }
-      osc.start(startAt);
-      osc.stop(startAt + dur + 0.05);
-    }
-
-    function triggerLowBloom(t0, dur) {
-      var notes = [73.42, 110.0];
-      var lpf = ctx.createBiquadFilter();
-      var bloomGain = ctx.createGain();
-      lpf.type = 'lowpass';
-      lpf.Q.setValueAtTime(1.1, t0);
-      lpf.frequency.setValueAtTime(380, t0);
-      lpf.frequency.exponentialRampToValueAtTime(145, t0 + dur);
-
-      bloomGain.gain.setValueAtTime(0.0001, t0);
-      bloomGain.gain.linearRampToValueAtTime(0.15, t0 + 0.12);
-      bloomGain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-
-      lpf.connect(bloomGain);
-      bloomGain.connect(dryBus);
-      if (convolver) bloomGain.connect(convolver);
-
-      var i;
-      for (i = 0; i < notes.length; i += 1) {
-        var oscA = ctx.createOscillator();
-        var oscB = ctx.createOscillator();
-        oscA.type = i === 0 ? 'sawtooth' : 'triangle';
-        oscB.type = 'triangle';
-        oscA.frequency.setValueAtTime(notes[i], t0);
-        oscB.frequency.setValueAtTime(notes[i], t0);
-        oscA.detune.setValueAtTime(-3, t0);
-        oscB.detune.setValueAtTime(3, t0);
-        oscA.connect(lpf);
-        oscB.connect(lpf);
-        oscA.start(t0);
-        oscB.start(t0);
-        oscA.stop(t0 + dur + 0.05);
-        oscB.stop(t0 + dur + 0.05);
-      }
-    }
-
-    function fadeOutAndClose(immediate) {
-      if (closed) return;
-      closed = true;
-      window.clearTimeout(closeTimer);
-      try {
-        var now = ctx.currentTime;
-        if (masterGain && masterGain.gain) {
-          masterGain.gain.cancelScheduledValues(now);
-          masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value || 0.2), now);
-          masterGain.gain.exponentialRampToValueAtTime(0.0001, now + (immediate ? 0.12 : 0.48));
-        }
-      } catch (error) {
-        /* ignore */
-      }
-      closeTimer = window.setTimeout(function () {
-        try {
-          if (ctx && typeof ctx.close === 'function' && ctx.state !== 'closed') {
-            ctx.close().catch(function () {});
-          }
-        } catch (error) {
-          /* ignore */
-        }
-      }, immediate ? 160 : 540);
-    }
-
-    return {
-      state: function () {
-        return ctx ? ctx.state : 'closed';
-      },
-      hasPlayed: function () {
-        return played;
-      },
-      resume: function () {
-        if (!ctx || closed) return Promise.resolve('closed');
-        try {
-          if (ctx.state === 'running') return Promise.resolve('running');
-          if (typeof ctx.resume === 'function') {
-            return ctx.resume()
-              .then(function () { return ctx ? ctx.state : 'closed'; })
-              .catch(function () { return ctx ? ctx.state : 'closed'; });
-          }
-        } catch (error) {
-          return Promise.resolve(ctx ? ctx.state : 'closed');
-        }
-        return Promise.resolve(ctx.state);
-      },
-      play: function () {
-        if (closed || played || !ctx || ctx.state !== 'running') return false;
-        if (!ensureGraph()) return false;
-        played = true;
-        var t0 = ctx.currentTime + 0.015;
-        masterGain.gain.cancelScheduledValues(t0);
-        masterGain.gain.setValueAtTime(0.0001, t0);
-        masterGain.gain.linearRampToValueAtTime(0.54, t0 + 0.02);
-
-        /* Beat 1: deep timpani TA */
-        triggerDrumVoice(116, 55, 0.16, 'sine', t0 + 0.03, 0.38, 0.008, 0.62, 0.34, 0, 0);
-        triggerDrumVoice(58, 41.2, 0.18, 'sine', t0 + 0.03, 0.34, 0.01, 0.36, 0.18, 0, 0);
-        triggerDrumVoice(174, 82.41, 0.12, 'triangle', t0 + 0.03, 0.22, 0.006, 0.22, 0.28, 340, 150);
-
-        /* Beat 2: prolonged low-frequency DUM */
-        triggerDrumVoice(86, 36.71, 0.26, 'sine', t0 + 0.38, 1.95, 0.012, 0.72, 0.26, 0, 0);
-        triggerDrumVoice(98, 73.42, 0.18, 'sine', t0 + 0.38, 1.9, 0.014, 0.44, 0.42, 0, 0);
-        triggerDrumVoice(156, 73.42, 0.14, 'triangle', t0 + 0.38, 0.38, 0.006, 0.24, 0.32, 380, 140);
-        triggerLowBloom(t0 + 0.39, 1.88);
-        return true;
-      },
-      fadeOutAndClose: fadeOutAndClose
-    };
-  }
-
-  function initIntro() {
-    var state = window.__lumeIntro || null;
-    if (
-      state &&
-      state.enabled &&
-      !state.reduce &&
-      !state.active &&
-      state.seen &&
-      state.navType === 'reload'
-    ) {
-      try {
-        if (window.performance && typeof window.performance.getEntriesByType === 'function') {
-          var navEntry = window.performance.getEntriesByType('navigation')[0] || null;
-          if (!navEntry || Number(navEntry.responseStatus) !== 304) {
-            var resList = window.performance.getEntriesByType('resource') || [];
-            var cssEntry = null;
-            for (var i = resList.length - 1; i >= 0; i -= 1) {
-              if (resList[i] && typeof resList[i].name === 'string' && resList[i].name.indexOf('lume.css') !== -1) {
-                cssEntry = resList[i];
-                break;
-              }
-            }
-            if (
-              cssEntry &&
-              cssEntry.encodedBodySize > 4096 &&
-              cssEntry.transferSize > cssEntry.encodedBodySize &&
-              Number(cssEntry.responseStatus) !== 304
-            ) {
-              root.classList.add('is-intro-active');
-              state.active = true;
-              state.reason = 'hard-reload-cache';
-            }
-          }
-        }
-      } catch (error) {
-        /* ignore */
-      }
-    }
-
-    var overlay = $('[data-intro-overlay]');
-    if (!overlay || !state || !state.active || state.reduce || reduceMotion) {
-      if (state) state.soundStatus = 'off';
-      root.classList.remove('is-intro-active', 'is-intro-playing', 'is-intro-exiting');
-      return;
-    }
-
-    var soundEnabled = root.getAttribute('data-intro-sound') !== 'false';
-    var settled = false;
-    var exiting = false;
-    var exitTimer = 0;
-    var cleanTimer = 0;
-    var failSafeTimer = 0;
-    var soundCheckTimer = 0;
-    var onVis = null;
-    var synth = null;
-    var hasAudioStarted = false;
-
-    function stopIntroAudio(immediate) {
-      window.clearTimeout(soundCheckTimer);
-      soundCheckTimer = 0;
-      if (synth) {
-        synth.fadeOutAndClose(immediate);
-        synth = null;
-      }
-    }
-
-    function detachSkipListeners() {
-      overlay.removeEventListener('click', onSkip);
-      window.removeEventListener('wheel', onSkip);
-      window.removeEventListener('touchstart', onSkip);
-      window.removeEventListener('keydown', onKeySkip);
-    }
-
-    function finishCleanup() {
-      if (settled) return;
-      settled = true;
-      window.clearTimeout(exitTimer);
-      window.clearTimeout(cleanTimer);
-      window.clearTimeout(failSafeTimer);
-      stopIntroAudio(true);
-      if (onVis) {
-        document.removeEventListener('visibilitychange', onVis);
-        onVis = null;
-      }
-      detachSkipListeners();
-      root.classList.remove('is-intro-active', 'is-intro-playing', 'is-intro-exiting');
-    }
-
-    function startExit(isSkip) {
-      if (exiting || settled) return;
-      exiting = true;
-      window.clearTimeout(exitTimer);
-      detachSkipListeners();
-      stopIntroAudio(!!isSkip);
-      root.classList.add('is-intro-exiting');
-      root.classList.remove('is-intro-active');
-      cleanTimer = window.setTimeout(finishCleanup, 740);
-    }
-
-    function onSkip() {
-      startExit(true);
-    }
-
-    function onKeySkip(event) {
-      if (!event) return;
-      var k = event.key;
-      if (k === 'Escape' || k === ' ' || k === 'Enter') {
-        startExit(true);
-      }
-    }
-
-    function startAudioPlayback() {
-      if (!soundEnabled) {
-        state.soundStatus = 'off';
-        return;
-      }
-      synth = createIntroSynth();
-      if (!synth) {
-        state.soundStatus = 'off';
-        return;
-      }
-      var resumePromise = synth.resume();
-      if (synth.state() === 'running') {
-        if (synth.play()) {
-          hasAudioStarted = true;
-          state.soundStatus = 'playing';
-          return;
-        }
-      }
-      state.soundStatus = 'blocked';
-      if (resumePromise && typeof resumePromise.then === 'function') {
-        resumePromise.then(function () {
-          if (exiting || settled || !synth || hasAudioStarted) return;
-          if (synth.state() === 'running' && synth.play()) {
-            hasAudioStarted = true;
-            window.clearTimeout(soundCheckTimer);
-            soundCheckTimer = 0;
-            state.soundStatus = 'playing';
-          }
-        });
-      }
-      soundCheckTimer = window.setTimeout(function () {
-        if (exiting || settled || hasAudioStarted) return;
-        stopIntroAudio(true);
-        state.soundStatus = 'blocked';
-      }, 160);
-    }
-
-    function beginSequence() {
-      if (exiting || settled) return;
-      overlay.addEventListener('click', onSkip);
-      window.addEventListener('wheel', onSkip, { passive: true });
-      window.addEventListener('touchstart', onSkip, { passive: true });
-      window.addEventListener('keydown', onKeySkip);
-
-      window.requestAnimationFrame(function () {
-        if (exiting || settled) return;
-        window.requestAnimationFrame(function () {
-          if (exiting || settled) return;
-          root.classList.add('is-intro-playing');
-          startAudioPlayback();
-        });
-      });
-
-      exitTimer = window.setTimeout(function () { startExit(false); }, 1720);
-      failSafeTimer = window.setTimeout(finishCleanup, 3600);
-    }
-
-    if (document.hidden) {
-      onVis = function () {
-        if (!document.hidden) {
-          document.removeEventListener('visibilitychange', onVis);
-          onVis = null;
-          beginSequence();
-        }
-      };
-      document.addEventListener('visibilitychange', onVis);
-    } else {
-      beginSequence();
-    }
-  }
-
   function boot() {
     initTheme();
-    initHardReloadGuard();
-    initIntro();
     initScroll();
     initGlobalMotionListeners();
-    initPeek();
     initMenu();
     initToTop();
     initGlobalSearchTriggers();
@@ -5373,12 +4687,11 @@
     initTocDrawer();
     initScrollBlur(document);
     initAnchorScroll();
-    initHeroSnap();
     initRouter();
     if (window.LumeExtras && typeof window.LumeExtras.boot === 'function') {
       window.LumeExtras.boot();
     }
-    initPage();
+    initPage({ instantAboveFold: /^\/page\/\d+/.test(window.location.pathname) });
     scrollState.booted = true;
     checkInitialSearchQuery();
   }
@@ -5394,8 +4707,6 @@
       reduceMotion = event.matches;
       if (reduceMotion) {
         revealAll(document);
-        var peek = $('[data-peek]');
-        if (peek) peek.classList.remove('is-on');
       }
     });
   }
@@ -5404,9 +4715,6 @@
     navigate: navigateTo,
     openSearch: openSearch,
     closeSearch: closeSearchNow,
-    toast: showToast,
-    introState: function () {
-      return window.__lumeIntro || null;
-    }
+    toast: showToast
   };
 })();

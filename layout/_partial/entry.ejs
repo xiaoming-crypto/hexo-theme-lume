@@ -10,9 +10,8 @@
   const cover = post.cover || '';
   const showThumb = listOptions.showThumb !== false && !!cover;
   const isSticky = Number(post.sticky) > 0;
-  const enablePeek = !showThumb && !!cover && listOptions.showCoverPeek !== false;
 %>
-<article class="entry entry--<%= cardVariant %><%= isSticky ? ' is-sticky' : '' %><%= showThumb ? '' : ' entry--no-thumb' %>"<% if (enablePeek) { %> data-cover="<%= cover %>"<% } %> data-reveal style="--i: <%= Math.min(index, 6) %>">
+<article class="entry entry--<%= cardVariant %><%= isSticky ? ' is-sticky' : '' %><%= showThumb ? '' : ' entry--no-thumb' %>" data-reveal style="--i: <%= Math.min(index, 6) %>">
   <a class="entry__link" href="<%= url_for(post.path) %>">
     <% if (showThumb) { %>
       <div class="entry__media" aria-hidden="true">

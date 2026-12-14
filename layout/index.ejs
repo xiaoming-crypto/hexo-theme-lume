@@ -14,6 +14,9 @@
   const topCategories = (site.categories && site.categories.length)
     ? site.categories.sort('-length').limit(3).toArray()
     : [];
+  const projects = Array.isArray(theme.projects)
+    ? theme.projects.filter(function (item) { return item && item.name && item.url; })
+    : [];
 %>
 <% if (isFirst) { %>
 <section class="masthead" data-hero>
@@ -37,6 +40,28 @@
     </div>
   </div>
 </section>
+
+<% if (projects.length) { %>
+<section class="showcase" aria-labelledby="projects-title">
+  <header class="showcase__head" data-reveal>
+    <h2 class="showcase__title" id="projects-title"><%= __('home.projects') %></h2>
+    <p class="showcase__note"><%= __('home.projectsNote') %></p>
+  </header>
+  <div class="showcase__grid" data-cols="<%= projects.length === 2 ? 2 : 3 %>">
+    <% projects.forEach(function (item, pi) { %>
+      <% const isExt = /^https?:\/\//i.test(item.url); %>
+      <a class="showcase__card" href="<%= isExt ? item.url : url_for(item.url) %>"<% if (isExt) { %> target="_blank" rel="noopener noreferrer"<% } %> data-reveal style="--i: <%= Math.min(pi + 1, 5) %>">
+        <div class="showcase__top">
+          <span class="showcase__tag"><%= item.tag || '' %></span>
+          <span class="showcase__arrow" aria-hidden="true"><%= isExt ? '↗' : '→' %></span>
+        </div>
+        <h3 class="showcase__name"><%= item.name %></h3>
+        <% if (item.desc) { %><p class="showcase__desc"><%= item.desc %></p><% } %>
+      </a>
+    <% }); %>
+  </div>
+</section>
+<% } %>
 
 <% } else { %>
 <header class="page-head">

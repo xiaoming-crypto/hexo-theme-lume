@@ -32,7 +32,7 @@
       <p><%= __('friends.fishingIntro') %></p>
     </div>
     <div class="fishing__action">
-      <button class="btn btn--pop" type="button" data-fishing-cast><%= __('friends.cast') %></button>
+      <button class="btn btn--ghost fishing__btn" type="button" data-fishing-cast><%= __('friends.cast') %></button>
     </div>
     <div class="fishing__result" data-fishing-result aria-live="polite"></div>
   </section>
@@ -46,7 +46,11 @@
           <span class="friend-group__count"><%= (group.link_list || []).length %> <%= __('friends.count') %></span>
           <% if (group.class_desc) { %><p><%= group.class_desc %></p><% } %>
         </header>
-        <div class="friend-grid friend-grid--<%= group.flink_style || 'flexcard' %>">
+        <%
+          const itemCount = (group.link_list || []).length;
+          const gridCols = (itemCount === 2 || itemCount === 4 || (itemCount > 4 && itemCount % 3 === 1 && itemCount % 2 === 0)) ? 2 : 3;
+        %>
+        <div class="friend-grid friend-grid--<%= group.flink_style || 'flexcard' %>" data-cols="<%= gridCols %>">
           <% (group.link_list || []).forEach(function (item) { %>
             <a class="friend-card<%= item.lost_contact ? ' is-lost' : '' %>" href="<%= item.link %>" target="_blank" rel="noopener noreferrer"
                data-reveal

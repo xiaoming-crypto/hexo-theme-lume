@@ -2,7 +2,7 @@
   const m = theme.music || {};
   if (m.enable && m.capsule !== false) {
 %>
-<div class="capsule" data-music-capsule
+<div class="capsule is-dormant" data-music-capsule aria-hidden="true"
      data-id="<%= m.id || '' %>"
      data-server="<%= m.server || 'netease' %>"
      data-api="<%= m.api || '' %>"
@@ -27,7 +27,7 @@
         <svg class="capsule__placeholder" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path d="M9 17.5a2.5 2.5 0 1 1-1.5-2.3V6.8a1.2 1.2 0 0 1 .93-1.17l8.5-2A1.2 1.2 0 0 1 18.4 4.8v9.7a2.5 2.5 0 1 1-1.5-2.3V7.3l-7.9 1.85v8.35Z" fill="currentColor"/>
         </svg>
-        <img data-music-cover alt="" width="56" height="56">
+        <img data-music-cover alt="" width="56" height="56" hidden>
       </div>
       <div class="capsule__now">
         <strong data-music-title><%= __('music.loading') %></strong>
@@ -81,7 +81,7 @@
       <svg class="capsule__placeholder capsule__placeholder--disc" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d="M9 17.5a2.5 2.5 0 1 1-1.5-2.3V6.8a1.2 1.2 0 0 1 .93-1.17l8.5-2A1.2 1.2 0 0 1 18.4 4.8v9.7a2.5 2.5 0 1 1-1.5-2.3V7.3l-7.9 1.85v8.35Z" fill="currentColor"/>
       </svg>
-      <img data-music-disc alt="" width="34" height="34">
+      <img data-music-disc alt="" width="34" height="34" hidden>
     </span>
     <span class="capsule__label">
       <b data-music-pill><%= __('music.capsule') %></b>

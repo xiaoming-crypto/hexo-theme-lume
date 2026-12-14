@@ -22,8 +22,6 @@
     <a class="pager__step" href="<%= url_for(page.prev_link) %>" rel="prev">
       <span aria-hidden="true">←</span> <%= __('pager.prev') %>
     </a>
-  <% } else { %>
-    <span class="pager__step is-disabled" aria-hidden="true"><span>←</span> <%= __('pager.prev') %></span>
   <% } %>
 
   <span class="pager__pages">
@@ -44,8 +42,6 @@
     <a class="pager__step" href="<%= url_for(page.next_link) %>" rel="next">
       <%= __('pager.next') %> <span aria-hidden="true">→</span>
     </a>
-  <% } else { %>
-    <span class="pager__step is-disabled" aria-hidden="true"><%= __('pager.next') %> <span>→</span></span>
   <% } %>
 </nav>
 <% } %>

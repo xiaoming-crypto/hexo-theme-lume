@@ -36,7 +36,7 @@ if (
   process.exit(1);
 }
 
-const SKIP_DIRS = new Set(['.git', 'node_modules']);
+const SKIP_DIRS = new Set(['.git', '.github', 'node_modules']);
 const SKIP_FILES = new Set(['.DS_Store', 'Thumbs.db']);
 
 function collectFiles(root) {

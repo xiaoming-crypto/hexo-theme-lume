@@ -11,22 +11,13 @@
 scheme: auto
 
 # 品牌主色。深色模式使用 accentDark。
-accent: "#0071e3"
-accentDark: "#2997ff"
+accent: "#1f56d8"
+accentDark: "#6b9eff"
 
 # 颜色相关设置
 color:
   # 文本选中色
-  textSelection: "#cde4ff"
-  # 文章主色调：读取封面图片颜色，驱动当前文章的强调色
-  mainTone:
-    # 需要自建颜色提取服务后开启，并把地址填到 api
-    enable: false
-    # 颜色服务地址，后接 URL 编码后的封面图片。示例：
-    # api: "https://color.example.com/api?img="
-    api: ""
-    # 整篇文章的强调色跟随封面变化
-    coverChange: true
+  textSelection: "#d8e6ff"
 
 # 顶部导航。path 需与 Hexo 路由一致。
 # 留空时使用内置的精简导航。
@@ -49,21 +40,22 @@ hero:
   # 标题下方的介绍，留空则使用站点描述
   intro: ""
 
+# 首页精选作品 / 项目策展（留空则隐藏该区块）
+projects: []
+
 # 文章列表
 list:
   # 首页文章列表列数：2 双列卡片 / 1 单列横排
   columns: 2
   showExcerpt: true
-  excerptLength: 120
-  # 桌面端悬停时跟随光标的封面浮窗
-  showCoverPeek: true
+  excerptLength: 140
   showReadingTime: true
   # 列表卡片中始终显示的封面缩略图
   showThumb: true
 
 # 文章页
 post:
-  showCover: true
+  showCover: false
   showToc: true
   showReadingTime: true
   showWordCount: true
@@ -216,10 +208,9 @@ about:
   # - 全栈开发
   skills: []
 
-# 评论（默认关闭）。支持 twikoo / giscus / waline。
+# 评论（默认关闭，Twikoo）。
 comments:
   enable: false
-  provider: twikoo
   # 进入视口后再加载脚本
   lazyload: true
   twikoo:
@@ -231,52 +222,11 @@ comments:
     # 在文章页显示评论数
     count: true
     visitor: false
-  giscus:
-    repo: ""
-    repoId: ""
-    category: "Announcements"
-    categoryId: ""
-    mapping: "pathname"
-    strict: "0"
-    reactionsEnabled: "1"
-    inputPosition: "top"
-    theme: "preferred_color_scheme"
-    lang: "zh-CN"
-  waline:
-    serverURL: ""
-    lang: "zh-CN"
-    css: "https://cdn.jsdelivr.net/npm/@waline/client@3/dist/waline.css"
-    js: "https://cdn.jsdelivr.net/npm/@waline/client@3/dist/waline.umd.js"
-    reaction: false
-    pageview: false
-    comment: false
-
-# 统计（可选）。留空则不注入任何脚本。
-analytics:
-  google: ""
-  umami:
-    src: ""
-    websiteId: ""
-
-# 自定义右键菜单（默认关闭；开启后桌面端按住 Shift + 右键可穿透使用浏览器原生菜单）
-contextMenu:
-  enable: false
 
 # 动效开关。无论开关如何，prefers-reduced-motion 始终优先。
 motion:
-  # 首次访问与 Ctrl+F5 强制刷新时的电影级开屏动画（普通刷新与页内跳转不重复播放）
-  intro: true
-  # 开屏两声低频鼓点合成音效（默认开启，随开屏动画自动触发）
-  introSound: true
   pageTransitions: true
   # 渐进增强 View Transitions API（不支持或开启减弱动态效果时自动回退）
   viewTransitions: true
   reveal: true
   heroParallax: true
-  heroSnap: false
-  peek: true
-  themeRipple: false
-  # 鼠标点击时的小纸屑/星星
-  confetti: false
-  # celebrate 仅在庆祝动作（钓鱼、复制代码、打开打赏）触发 / all 全站点击 / off 关闭
-  confettiScope: off

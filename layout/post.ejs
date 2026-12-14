@@ -6,19 +6,11 @@
   const tocHTML = postOptions.showToc === false ? '' : toc(post.content, { list_number: false, max_depth: 3 });
   const minutes = lume_reading_time(post.content);
   const words = lume_word_count(post.content);
-  const showCover = postOptions.showCover !== false && !!post.cover;
+  const showCover = !!post.cover && (post.cover_in_post === true || (postOptions.showCover !== false && post.cover_in_post !== false));
   const updated = post.updated && post.date && (post.updated.valueOf() - post.date.valueOf() > 60000);
   const comments = theme.comments || {};
-  const provider = comments.provider || 'giscus';
-  const giscus = comments.giscus || {};
   const twikoo = comments.twikoo || {};
-  const waline = comments.waline || {};
-  const hasComments = !!comments.enable && (
-    (provider === 'giscus' && giscus.repo) ||
-    (provider === 'twikoo' && twikoo.envId) ||
-    (provider === 'waline' && waline.serverURL)
-  );
-  const colorConf = (theme.color && theme.color.mainTone) || {};
+  const hasComments = !!comments.enable && !!twikoo.envId;
   const relatedConf = postOptions.related || {};
   const relatedPosts = relatedConf.enable === false ? [] : lume_related_posts(post, relatedConf.count || 3);
   const seriesPosts = lume_series_posts(post);
@@ -26,12 +18,7 @@
   const outdatedDays = typeof postOptions.outdatedDays === 'number' ? postOptions.outdatedDays : 365;
   const showOutdated = outdatedDays > 0 && post.outdated !== false;
 %>
-<article class="post"
-         <% if (post.cover) { %>data-color-img="<%= post.cover %>"<% } %>
-         <% if (post.main_color) { %>data-main-color="<%= post.main_color %>"<% } %>
-         data-color-api="<%= colorConf.api || '' %>"
-         data-cover-change="<%= colorConf.coverChange === false ? 'false' : 'true' %>"
-         data-color-enabled="<%= colorConf.enable === false ? 'false' : 'true' %>">
+<article class="post">
   <header class="post-head">
     <nav class="post-crumb" aria-label="<%= __('a11y.breadcrumb') %>" data-reveal>
       <a href="<%= url_for('/') %>"><%= __('nav.home') %></a>
@@ -72,10 +59,10 @@
         <% if (postOptions.showWordCount !== false) { %>
           <span class="post-meta__item"><%= words %> <%= __('post.words') %></span>
         <% } %>
-        <% if (hasComments && provider === 'twikoo' && twikoo.count !== false) { %>
+        <% if (hasComments && twikoo.count !== false) { %>
           <span class="post-meta__item" data-comment-count-wrap hidden><%- lume_icon('message') %><span data-comment-count>0</span></span>
         <% } %>
-        <% if (hasComments && provider === 'twikoo' && twikoo.visitor) { %>
+        <% if (hasComments && twikoo.visitor) { %>
           <span class="post-meta__item" data-visitor-count-wrap hidden><%- lume_icon('eye') %><span id="twikoo_visitors" data-visitor-count></span></span>
         <% } %>
       </div>
@@ -202,20 +189,21 @@
       <% } %>
 
       <% if (postOptions.prevNext !== false && (post.prev || post.next)) { %>
-      <nav class="post-nav" aria-label="<%= __('a11y.postNav') %>">
+      <% const hasSingleNav = (post.prev && !post.next) || (!post.prev && post.next); %>
+      <nav class="post-nav<%= hasSingleNav ? ' post-nav--single' : '' %>" aria-label="<%= __('a11y.postNav') %>">
         <% if (post.prev) { %>
         <a class="post-nav__item post-nav__item--prev" href="<%= url_for(post.prev.path) %>">
           <span class="post-nav__label"><span aria-hidden="true">←</span> <%= __('post.prev') %></span>
           <span class="post-nav__title"><%= post.prev.title %></span>
         </a>
-        <% } else { %><span class="post-nav__item is-empty" aria-hidden="true"></span><% } %>
+        <% } %>
 
         <% if (post.next) { %>
         <a class="post-nav__item post-nav__item--next" href="<%= url_for(post.next.path) %>">
           <span class="post-nav__label"><%= __('post.next') %> <span aria-hidden="true">→</span></span>
           <span class="post-nav__title"><%= post.next.title %></span>
         </a>
-        <% } else { %><span class="post-nav__item is-empty" aria-hidden="true"></span><% } %>
+        <% } %>
       </nav>
       <% } %>
 

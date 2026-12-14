@@ -1,6 +1,36 @@
-# Lume 升级指南（升级至 2.0.0）
+# Lume 升级指南（升级至 2.1.0）
 
-本文档汇总了升级至 `Lume 2.0.0`（以及早期 `0.x → 1.0.0`）的迁移要点与核对清单。
+本文档汇总了升级至 `Lume 2.1.0`（以及从 `1.x` / `0.x` 迁移）的配置调整与核对清单。
+
+---
+
+## 从 2.0.x 升级到 2.1.0
+
+`2.1.0` 完成了**极简编辑出版体系重构、未启用冗余功能裁撤、首页作品策展及按需模块拆包 + 构建期压缩**：
+
+### 1. 已移除的配置与模板模块
+
+为降低运行时开销与维护负担，以下历史关闭状态的功能已彻底移除（若站点 `_config.lume.yml` 仍保留相关字段可一并删除，不影响正常解析）：
+
+- **模板与动效开关**：移除了 `layout/_partial/intro.ejs` 及 `motion.intro`、`motion.introSound`、`motion.peek`、`motion.heroSnap`、`motion.themeRipple`、`motion.confetti`、`motion.confettiScope`。
+- **交互与外观枝节**：移除了 `contextMenu` 自定义右键菜单、`color.mainTone` 图片主色提取、`list.showCoverPeek`、空白 `analytics.google`/`umami` 占位及顶栏 `.tool--travelling` 重复入口（页脚开往入口保持保留）。
+- **评论统一收口**：`comments` 统一使用 **Twikoo**（移除未使用的 Giscus 与 Waline 分枝）。
+
+### 2. 正文头图策略、首页精选作品与模块拆分
+
+- **文章正文默认不重复头图**：`post.showCover` 默认调整为 `false`；仅当某篇长文确有插图展示需求时，可在文章 front-matter 中显式添加 `cover_in_post: true`。
+- **首页「精选作品 / Projects」**：支持在 `_config.lume.yml` 配置 `projects` 数组（每项含 `name`、`tag`、`desc`、`url`），渲染在刊头与最新文章之间。
+- **新增脚本文件**：升级时需完整同步新增的 [scripts/assets.js](scripts/assets.js)、[source/js/music.js](source/js/music.js) 与 [source/js/friends.js](source/js/friends.js)（`sync.mjs` 已自动跳过 `.github` 目录）。
+
+### 3. 升级后验证
+
+在博客根目录执行洁净构建与 14 项全站回归检查：
+
+```bash
+npx hexo clean
+npx hexo generate
+node themes/lume/tools/qa.mjs --site .
+```
 
 ---
 

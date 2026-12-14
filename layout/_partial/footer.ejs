@@ -74,7 +74,12 @@
             <% if (brandLogoSrc) { %>
               <span class="footer__logo"><img src="<%= brandLogoSrc %>" alt="" width="24" height="24" loading="lazy" decoding="async"></span>
             <% } else { %>
-              <span class="footer__mark" aria-hidden="true"><%= brandMark %></span>
+              <span class="footer__mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" focusable="false">
+                  <path d="M6.5 16.8V7.2L12 13.2L17.5 7.2V16.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="12" cy="16.7" r="1.15" fill="var(--accent)"/>
+                </svg>
+              </span>
             <% } %>
             <strong><%= config.title %></strong>
           </a>

@@ -14,19 +14,12 @@
 <!DOCTYPE html>
 <html lang="<%= config.language || 'zh-CN' %>" class="no-js" data-theme="light"
       data-scheme="<%= theme.scheme || 'auto' %>"
-      data-intro="<%= flag(motion.intro) %>"
-      data-intro-sound="<%= flag(motion.introSound) %>"
+      data-asset-ver="<%= assetVer %>"
       data-posts-index="<%= url_for('/posts.json') %>"
       data-router="<%= flag(motion.pageTransitions) %>"
       data-view-transitions="<%= flag(motion.viewTransitions) %>"
       data-reveal-motion="<%= flag(motion.reveal) %>"
       data-parallax="<%= flag(motion.heroParallax) %>"
-      data-hero-snap="<%= motion.heroSnap === true ? 'true' : 'false' %>"
-      data-peek="<%= flag(motion.peek) %>"
-      data-ripple="<%= flag(motion.themeRipple) %>"
-      data-confetti="<%= flag(motion.confetti) %>"
-      data-confetti-scope="<%= motion.confetti === false ? 'off' : (motion.confettiScope || 'celebrate') %>"
-      data-context-menu="<%= (theme.contextMenu && theme.contextMenu.enable) ? 'true' : 'false' %>"
       data-code-line-numbers="<%= codeConf.lineNumbers === false ? 'false' : 'true' %>"
       data-code-wrap="<%= codeConf.wrap === true ? 'true' : 'false' %>"
       data-code-collapse-lines="<%= typeof codeConf.collapseLines === 'number' ? codeConf.collapseLines : 22 %>"
@@ -56,19 +49,6 @@
       data-label-exit-focus="<%= __('action.exitFocus') %>"
       data-label-focus-entered="<%= __('action.focusEntered') %>"
       data-label-focus-exited="<%= __('action.focusExited') %>"
-      data-label-theme-dark="<%= __('theme.dark') %>"
-      data-label-theme-light="<%= __('theme.light') %>"
-      data-label-theme-dark-auto="<%= __('theme.darkAuto') %>"
-      data-label-theme-light-auto="<%= __('theme.lightAuto') %>"
-      data-label-ctx-label="<%= __('ctx.label') %>"
-      data-label-ctx-head="<%= __('ctx.head') %>"
-      data-label-ctx-open-tab="<%= __('ctx.openTab') %>"
-      data-label-ctx-copy-link="<%= __('ctx.copyLink') %>"
-      data-label-ctx-copy-selection="<%= __('ctx.copySelection') %>"
-      data-label-ctx-chars="<%= __('ctx.chars') %>"
-      data-label-ctx-open-image="<%= __('ctx.openImage') %>"
-      data-label-ctx-copy-image="<%= __('ctx.copyImage') %>"
-      data-label-ctx-copy-page="<%= __('ctx.copyPage') %>"
       data-label-to-top="<%= __('footer.toTop') %>">
 <head>
   <meta charset="utf-8">
@@ -87,84 +67,15 @@
         : (stored || (prefersDark ? 'dark' : 'light'));
       root.setAttribute('data-theme', themeName);
       root.style.colorScheme = themeName;
-      var introEnabled = root.getAttribute('data-intro') !== 'false';
-      var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-      var navEntry = null;
-      var navType = 'navigate';
-      try {
-        if (window.performance && typeof window.performance.getEntriesByType === 'function') {
-          navEntry = window.performance.getEntriesByType('navigation')[0] || null;
-          if (navEntry && navEntry.type) navType = navEntry.type;
-        }
-      } catch (error) {}
-      var introSeen = false;
-      var introForced = false;
-      try {
-        introSeen = sessionStorage.getItem('lume-intro-seen') === '1';
-        var forceRaw = sessionStorage.getItem('lume-intro-force');
-        if (forceRaw) {
-          sessionStorage.removeItem('lume-intro-force');
-          var forceTs = Number(forceRaw) || 0;
-          if (forceTs > 0 && Date.now() - forceTs < 10000) introForced = true;
-        }
-      } catch (error) {}
-      var introState = {
-        enabled: introEnabled,
-        reduce: reduceMotion,
-        navType: navType,
-        seen: introSeen,
-        active: false,
-        reason: ''
-      };
-      if (introEnabled && !reduceMotion) {
-        if (!introSeen && navType !== 'back_forward') {
-          root.classList.add('is-intro-active');
-          introState.active = true;
-          introState.reason = 'first';
-          try { sessionStorage.setItem('lume-intro-seen', '1'); } catch (error) {}
-        } else if (introForced && navType === 'reload') {
-          root.classList.add('is-intro-active');
-          introState.active = true;
-          introState.reason = 'hard-reload-key';
-        }
-      } else if (!introSeen) {
-        try { sessionStorage.setItem('lume-intro-seen', '1'); } catch (error) {}
-      }
-      window.__lumeIntro = introState;
     })();
   </script>
   <%- partial('_partial/head', { pageData: pageData }) %>
   <link rel="stylesheet" href="<%= url_for('/css/lume.css') %>?v=<%= assetVer %>">
-  <script>
-    (function () {
-      var st = window.__lumeIntro;
-      if (!st || !st.enabled || st.reduce || st.active || !st.seen || st.navType !== 'reload') return;
-      try {
-        if (!window.performance || typeof window.performance.getEntriesByType !== 'function') return;
-        var navEntry = window.performance.getEntriesByType('navigation')[0] || null;
-        if (navEntry && Number(navEntry.responseStatus) === 304) return;
-        var resList = window.performance.getEntriesByType('resource') || [];
-        var cssEntry = null;
-        for (var i = resList.length - 1; i >= 0; i -= 1) {
-          if (resList[i] && typeof resList[i].name === 'string' && resList[i].name.indexOf('lume.css') !== -1) {
-            cssEntry = resList[i];
-            break;
-          }
-        }
-        if (cssEntry && cssEntry.encodedBodySize > 4096 && cssEntry.transferSize > cssEntry.encodedBodySize && Number(cssEntry.responseStatus) !== 304) {
-          document.documentElement.classList.add('is-intro-active');
-          st.active = true;
-          st.reason = 'hard-reload-cache';
-        }
-      } catch (error) {}
-    })();
-  </script>
   <script defer src="<%= url_for('/js/fluid.js') %>?v=<%= assetVer %>"></script>
   <script defer src="<%= url_for('/js/extras.js') %>?v=<%= assetVer %>"></script>
   <script defer src="<%= url_for('/js/app.js') %>?v=<%= assetVer %>"></script>
 </head>
 <body class="layout-<%= layoutName %>">
-  <% if (motion.intro !== false) { %><%- partial('_partial/intro') %><% } %>
   <a class="skip-link" href="#main"><%= __('a11y.skip') %></a>
   <div class="nav-progress" data-nav-progress aria-hidden="true"></div>
   <div class="read-progress" data-read-progress aria-hidden="true"></div>
@@ -182,8 +93,6 @@
   <%- partial('_partial/capsule', { pageData: pageData }) %>
 
   <%- partial('_partial/search') %>
-
-  <div class="peek" data-peek aria-hidden="true"><img alt="" data-peek-img></div>
 
   <button class="to-top" type="button" data-to-top aria-label="<%= __('a11y.toTop') %>">
     <svg viewBox="0 0 44 44" aria-hidden="true" focusable="false">
@@ -225,7 +134,7 @@
     <div class="lume-lightbox__stage" data-lightbox-stage>
       <button class="lume-lightbox__nav lume-lightbox__nav--prev" type="button" data-lightbox-prev aria-label="<%= __('lightbox.prev') %>">‹</button>
       <div class="lume-lightbox__frame" data-lightbox-frame>
-        <img class="lume-lightbox__img" data-lightbox-img alt="" draggable="false">
+        <img class="lume-lightbox__img" data-lightbox-img alt="" draggable="false" hidden>
       </div>
       <button class="lume-lightbox__nav lume-lightbox__nav--next" type="button" data-lightbox-next aria-label="<%= __('lightbox.next') %>">›</button>
     </div>

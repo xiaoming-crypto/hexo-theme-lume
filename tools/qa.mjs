@@ -86,6 +86,48 @@ function parseSimpleYaml(filePath) {
   return map;
 }
 
+const REQUIRED_CSS_TOKENS = [
+  '--ease-snap',
+  '--ease-smooth',
+  '--ease-spring',
+  '--accent-text',
+  '--on-accent',
+  '--on-bright',
+  '.site-nav__pill',
+  '.toc__indicator',
+  'html.nav-vt',
+  '.lume-gallery',
+  '.lume-tabs',
+  'html.is-reading-focus',
+  '[data-anim-paused="true"]'
+];
+
+function checkJsSyntax(files, label) {
+  const errs = [];
+  for (const file of files) {
+    const res = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
+    if (res.status !== 0) {
+      errs.push(`${path.relative(themeRoot, file)}: ${(res.stderr || '').trim()}`);
+    }
+  }
+  if (errs.length) fail(label, errs.join('; '));
+  else pass(label, `${files.length} files clean`);
+}
+
+function checkCssIntegrity(filePath, label) {
+  const css = fs.readFileSync(filePath, 'utf8');
+  const openCount = (css.match(/\{/g) || []).length;
+  const closeCount = (css.match(/\}/g) || []).length;
+  const missingTokens = REQUIRED_CSS_TOKENS.filter(tok => !css.includes(tok));
+  if (openCount !== closeCount) {
+    fail(label, `brace mismatch ${openCount} vs ${closeCount}`);
+  } else if (missingTokens.length) {
+    fail(label, `missing: ${missingTokens.join(', ')}`);
+  } else {
+    pass(label, `${Buffer.byteLength(css, 'utf8')} B, braces ${openCount}=${closeCount}`);
+  }
+}
+
 /* 1. JS / MJS syntax checks -------------------------------- */
 const jsFiles = [
   ...walk(path.join(themeRoot, 'scripts'), ['.js']),
@@ -93,15 +135,7 @@ const jsFiles = [
   ...walk(path.join(themeRoot, 'tools'), ['.mjs', '.js'])
 ];
 
-let jsErrors = [];
-for (const file of jsFiles) {
-  const res = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
-  if (res.status !== 0) {
-    jsErrors.push(`${path.relative(themeRoot, file)}: ${(res.stderr || '').trim()}`);
-  }
-}
-if (jsErrors.length) fail('JS syntax check', jsErrors.join('; '));
-else pass('JS syntax check', `${jsFiles.length} files clean`);
+checkJsSyntax(jsFiles, 'JS syntax check');
 
 /* 2. Single stylesheet & design/motion token checks --------- */
 const lumeCssPath = path.join(themeRoot, 'source', 'css', 'lume.css');
@@ -111,33 +145,7 @@ const oldPop = path.join(themeRoot, 'source', 'css', 'pop.css');
 if (!fs.existsSync(lumeCssPath) || fs.existsSync(oldMain) || fs.existsSync(oldPop)) {
   fail('Stylesheet structure', 'Expected source/css/lume.css only (no main.css/pop.css)');
 } else {
-  const css = fs.readFileSync(lumeCssPath, 'utf8');
-  const openCount = (css.match(/\{/g) || []).length;
-  const closeCount = (css.match(/\}/g) || []).length;
-  const requiredTokens = [
-    '--ease-snap',
-    '--ease-smooth',
-    '--ease-spring',
-    '--accent-text',
-    '--on-accent',
-    '--on-bright',
-    '.site-nav__pill',
-    '.toc__indicator',
-    'html.nav-vt',
-    '.comments--waline',
-    '.lume-gallery',
-    '.lume-tabs',
-    'html.is-reading-focus',
-    '[data-anim-paused="true"]'
-  ];
-  const missingTokens = requiredTokens.filter(tok => !css.includes(tok));
-  if (openCount !== closeCount) {
-    fail('CSS brace & tokens', `brace mismatch ${openCount} vs ${closeCount}`);
-  } else if (missingTokens.length) {
-    fail('CSS brace & tokens', `missing: ${missingTokens.join(', ')}`);
-  } else {
-    pass('CSS brace & tokens', `${Buffer.byteLength(css, 'utf8')} B, braces ${openCount}=${closeCount}`);
-  }
+  checkCssIntegrity(lumeCssPath, 'CSS brace & tokens');
 }
 
 /* 3. i18n parity check ------------------------------------- */
@@ -290,6 +298,94 @@ if (siteArg) {
     }
     if (i18nLeaks.length) fail('Built i18n resolution', i18nLeaks.slice(0, 8).join('; '));
     else pass('Built i18n resolution', `${htmlFiles.length} HTML files clean`);
+
+    /* 7. Built JS syntax check (validates minified bundles) --- */
+    const builtJsFiles = walk(path.join(pub, 'js'), ['.js']);
+    if (!builtJsFiles.length) fail('Built JS syntax check', 'No built JS files in public/js');
+    else checkJsSyntax(builtJsFiles, 'Built JS syntax check');
+
+    /* 8. Built CSS integrity check (validates minified CSS) --- */
+    checkCssIntegrity(path.join(pub, 'css', 'lume.css'), 'Built CSS brace & tokens');
+
+    /* 9. Built SEO canonical, og:url & JSON-LD checks --------- */
+    const seoBad = [];
+    for (const hf of htmlFiles) {
+      const rawHtml = fs.readFileSync(hf, 'utf8');
+      const canMatch = rawHtml.match(/<link\b[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["']/i);
+      const ogMatch = rawHtml.match(/<meta\b[^>]*property=["']og:url["'][^>]*content=["']([^"']+)["']/i);
+      if (canMatch && /\/index\.html$/i.test(canMatch[1])) {
+        seoBad.push(`${path.relative(pub, hf)}: canonical ends with index.html`);
+      }
+      if (ogMatch && /\/index\.html$/i.test(ogMatch[1])) {
+        seoBad.push(`${path.relative(pub, hf)}: og:url ends with index.html`);
+      }
+    }
+    if (!/"@type"\s*:\s*"WebSite"/.test(idx)) {
+      seoBad.push('index.html: missing WebSite JSON-LD');
+    }
+    const archPath = path.join(pub, 'archives', 'index.html');
+    if (fs.existsSync(archPath)) {
+      const archHtml = fs.readFileSync(archPath, 'utf8');
+      if (!/"@type"\s*:\s*"CollectionPage"/.test(archHtml)) {
+        seoBad.push('archives/index.html: expected CollectionPage JSON-LD');
+      }
+    }
+    const page2Path = path.join(pub, 'page', '2', 'index.html');
+    if (fs.existsSync(page2Path)) {
+      const page2Html = fs.readFileSync(page2Path, 'utf8');
+      if (!/"@type"\s*:\s*"CollectionPage"/.test(page2Html)) {
+        seoBad.push('page/2/index.html: expected CollectionPage JSON-LD');
+      }
+    }
+    if (seoBad.length) fail('Built SEO & JSON-LD', seoBad.slice(0, 8).join('; '));
+    else pass('Built SEO & JSON-LD', `${htmlFiles.length} HTML files verified`);
+
+    /* 10. Built local /img/ & visible placeholder img check --- */
+    const missingImgs = new Set();
+    const visibleEmptyImgs = [];
+    for (const hf of htmlFiles) {
+      const stripped = fs
+        .readFileSync(hf, 'utf8')
+        .replace(/<(script|style|pre|code)\b[\s\S]*?<\/\1>/gi, ' ');
+      const imgs = stripped.matchAll(/<img\b([^>]*)>/gi);
+      for (const m of imgs) {
+        const attrs = m[1] || '';
+        const srcMatch = attrs.match(/\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+        if (!srcMatch) {
+          if (!/\bhidden\b/i.test(attrs)) {
+            visibleEmptyImgs.push(path.relative(pub, hf));
+          }
+          continue;
+        }
+        const rawSrc = (srcMatch[1] || srcMatch[2] || '').trim();
+        if (!rawSrc || /^(?:https?:|data:|blob:|\/\/)/i.test(rawSrc)) continue;
+        let cleanRel = rawSrc.split('#')[0].split('?')[0];
+        try {
+          cleanRel = decodeURIComponent(cleanRel);
+        } catch (e) {
+          /* keep raw */
+        }
+        if (cleanRel.startsWith('/img/')) {
+          const target = path.join(pub, cleanRel.replace(/^\/+/, ''));
+          if (!fs.existsSync(target) || fs.statSync(target).size <= 0) {
+            missingImgs.add(`${path.relative(pub, hf)} -> ${cleanRel}`);
+          }
+        }
+      }
+    }
+    if (missingImgs.size || visibleEmptyImgs.length) {
+      fail(
+        'Built local image integrity',
+        [
+          missingImgs.size ? `missing=[${[...missingImgs].slice(0, 6).join(', ')}]` : '',
+          visibleEmptyImgs.length ? `emptyVisibleSrc=[${visibleEmptyImgs.slice(0, 4).join(', ')}]` : ''
+        ]
+          .filter(Boolean)
+          .join(' | ')
+      );
+    } else {
+      pass('Built local image integrity', 'All referenced /img/ assets present & non-empty');
+    }
   } catch (error) {
     fail('Built site validation', error.message);
   }
