@@ -4,7 +4,6 @@
   const logoSrc = logo ? (logo.indexOf('http') === 0 ? logo : url_for(logo)) : '';
   const mark = brand.mark || (config.author ? String(config.author).slice(0, 1) : (config.title || 'L').slice(0, 1));
   const hero = theme.hero || {};
-  const motion = theme.motion || {};
   const tagline = (Array.isArray(hero.lines) && hero.lines.length)
     ? hero.lines.join('')
     : ((theme.footer && theme.footer.note) || config.subtitle || '');
@@ -67,16 +66,6 @@
     </div>
   </div>
   <div class="lume-intro__hud">
-    <% if (motion.introSound !== false) { %>
-    <button class="lume-intro__sound" type="button" data-intro-sound-btn
-            data-label-on="<%= __('intro.soundOn') %>"
-            data-label-off="<%= __('intro.soundOff') %>"
-            data-label-unlock="<%= __('intro.soundUnlock') %>"
-            aria-label="<%= __('intro.soundOff') %>">
-      <span class="lume-intro__eq" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span class="lume-intro__sound-text" data-intro-sound-label><%= __('intro.soundOff') %></span>
-    </button>
-    <% } %>
     <span class="lume-intro__hint"><%= __('intro.skip') %></span>
   </div>
 </div>

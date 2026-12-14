@@ -7871,6 +7871,7 @@ html.is-intro-playing .lume-intro__tagline {
   justify-content: center;
   gap: 10px 14px;
   max-width: calc(100vw - 32px);
+  pointer-events: none;
   opacity: 0;
   transform: translate3d(-50%, 10px, 0);
 }
@@ -7885,71 +7886,6 @@ html.is-intro-exiting .lume-intro__hud {
   opacity: 0;
   transform: translate3d(-50%, 6px, 0);
   transition: opacity 0.22s ease, transform 0.24s ease;
-}
-
-.lume-intro__sound {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(16px);
-  color: rgba(255, 255, 255, 0.92);
-  font-size: 12px;
-  font-weight: 550;
-  line-height: 1.2;
-  letter-spacing: 0.01em;
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.14s ease;
-}
-
-.lume-intro__sound:hover {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 255, 255, 0.34);
-}
-
-.lume-intro__sound:active {
-  transform: scale(0.96);
-}
-
-.lume-intro.is-sound-locked .lume-intro__sound {
-  border-color: color-mix(in srgb, var(--accent) 68%, rgba(255, 255, 255, 0.25));
-  background: color-mix(in srgb, var(--accent) 22%, rgba(255, 255, 255, 0.08));
-}
-
-.lume-intro__eq {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 12px;
-}
-
-.lume-intro__eq i {
-  width: 2px;
-  height: 12px;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.56);
-  transform-origin: center bottom;
-  transform: scaleY(0.32);
-}
-
-.lume-intro.is-sound-playing .lume-intro__eq i {
-  background: var(--accent);
-  animation: eq 0.72s ease-in-out infinite alternate;
-}
-
-.lume-intro.is-sound-playing .lume-intro__eq i:nth-child(2) {
-  animation-delay: 0.16s;
-}
-
-.lume-intro.is-sound-playing .lume-intro__eq i:nth-child(3) {
-  animation-delay: 0.32s;
-}
-
-.lume-intro.is-sound-muted .lume-intro__eq i {
-  opacity: 0.42;
-  transform: scaleY(0.24);
 }
 
 .lume-intro__hint {
@@ -9676,11 +9612,6 @@ html.is-reading-focus .toc-fab:not([hidden]) {
 
   .music-lyric {
     filter: none !important;
-  }
-
-  .lume-intro__sound {
-    backdrop-filter: none !important;
-    background: #1c1c1e !important;
   }
 
   .lume-intro__badge,

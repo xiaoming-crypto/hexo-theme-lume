@@ -25,9 +25,6 @@ a11y:
 intro:
   label: 站点开屏动画
   skip: 点击任意处或按 Esc 跳过
-  soundOn: 开启音效
-  soundOff: 静音
-  soundUnlock: 轻点开启开屏音效
 
 theme:
   dark: 已切换为深色模式

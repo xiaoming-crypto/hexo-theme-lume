@@ -25,9 +25,6 @@ a11y:
 intro:
   label: Site opening animation
   skip: Click anywhere or press Esc to skip
-  soundOn: Enable sound
-  soundOff: Mute
-  soundUnlock: Tap for intro sound
 
 theme:
   dark: Switched to dark mode

@@ -264,8 +264,9 @@ contextMenu:
 
 # 动效开关。无论开关如何，prefers-reduced-motion 始终优先。
 motion:
-  # 首次访问与 Ctrl+F5 强制刷新时的电影级开屏动画与合成音效（普通刷新与页内跳转不重复播放）
+  # 首次访问与 Ctrl+F5 强制刷新时的电影级开屏动画（普通刷新与页内跳转不重复播放）
   intro: true
+  # 开屏两声低频鼓点合成音效（默认开启，随开屏动画自动触发）
   introSound: true
   pageTransitions: true
   # 渐进增强 View Transitions API（不支持或开启减弱动态效果时自动回退）

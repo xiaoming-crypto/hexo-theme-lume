@@ -1,6 +1,6 @@
 {
   "name": "hexo-theme-lume",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Lume — an Apple Fluid Editorial Hexo theme with spring physics, Apple Music lyrics, friends, and zero build dependencies.",
   "scripts": {
     "qa": "node tools/qa.mjs",
