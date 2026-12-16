@@ -736,6 +736,14 @@ html[data-theme="dark"] .nav-link[aria-current="page"] {
   transform: rotate(20deg) scale(1.08);
 }
 
+.tool--travelling svg {
+  transition: transform 0.34s var(--ease-spring-soft);
+}
+
+.tool--travelling:hover svg {
+  transform: translateX(1.5px);
+}
+
 html[data-theme="light"] .tool--theme .icon-sun,
 html:not([data-theme="dark"]) .tool--theme .icon-sun {
   opacity: 1;
@@ -760,6 +768,7 @@ html[data-theme="dark"] .tool--theme .icon-moon {
   transform: none;
 }
 
+.tool--travelling:hover,
 .tool--random:hover {
   background: var(--hover-wash);
   color: var(--ink);
@@ -8506,6 +8515,7 @@ html.is-reading-focus .toc-fab:not([hidden]) {
   .mobile-nav { top: 0; right: 0; width: min(320px, 86vw); }
   .brand__text strong { max-width: 140px; }
   .header__tools .header__sep,
+  .header__tools .tool--travelling,
   .header__tools .tool--random { display: none; }
   .post { padding: 26px 18px 48px; }
   .post-title { font-size: clamp(26px, 7vw, 34px); }
@@ -8616,6 +8626,7 @@ html.is-reading-focus .toc-fab:not([hidden]) {
   .to-top:hover .to-top__arrow,
   .tool--random:hover svg,
   [data-random-post]:hover .lume-ico,
+  .tool--travelling:hover svg,
   .term__card:hover .term__arrow,
   .archive-item__link:hover .archive-item__arrow,
   .about__stage:hover .about__avatar img,
@@ -8868,6 +8879,7 @@ html.is-reading-focus .toc-fab:not([hidden]) {
     .to-top__arrow,
     .tool--random svg,
     [data-random-post] .lume-ico,
+    .tool--travelling svg,
     .btn,
     .entry__link,
     .pager__step,
@@ -8894,6 +8906,7 @@ html.is-reading-focus .toc-fab:not([hidden]) {
   .to-top:hover .to-top__arrow,
   .tool--random:hover svg,
   [data-random-post]:hover .lume-ico,
+  .tool--travelling:hover svg,
   .archive-item__link:hover .archive-item__arrow,
   .term__card:hover .term__arrow,
   .about__stage:hover .about__avatar img,
