@@ -1,11 +1,26 @@
 <%
   const m = theme.music || {};
+  const seedData = site && site.data && site.data.music;
+  const hasSeed = !!(
+    seedData &&
+    Array.isArray(seedData.tracks) &&
+    seedData.tracks.length > 0 &&
+    (!seedData.id || String(seedData.id) === String(m.id || ''))
+  );
+  const firstTrack = hasSeed ? seedData.tracks[0] : null;
+  const firstTitle = firstTrack ? (firstTrack.name || firstTrack.title || '') : '';
+  const firstArtist = firstTrack ? (firstTrack.artist || firstTrack.author || '') : '';
+  const firstUrl = firstTrack ? String(firstTrack.url || '').replace(/^http:\/\//i, 'https://') : '';
+  const firstCoverPath = (hasSeed && seedData.firstCover) ? seedData.firstCover : '/img/music-cover.webp';
 %>
 <section class="music-page" data-music-page
          data-id="<%= m.id || '' %>"
          data-server="<%= m.server || 'netease' %>"
          data-api="<%= m.api || '' %>"
          data-fallback-api="<%= m.fallbackApi || '' %>"
+         data-seed="<%= hasSeed ? url_for('/music.json') : '' %>"
+         data-first-cover="<%= (hasSeed && seedData.firstCover) ? url_for(seedData.firstCover) : '' %>"
+         data-first-url="<%= firstUrl %>"
          data-label-play="<%= __('music.play') %>"
          data-label-pause="<%= __('music.pause') %>"
          data-label-loading="<%= __('music.loading') %>"
@@ -35,16 +50,14 @@
     <div class="music-now" data-reveal>
       <div class="music-now__art">
         <div class="music-now__cover">
-          <svg class="music-now__placeholder" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M9 17.5a2.5 2.5 0 1 1-1.5-2.3V6.8a1.2 1.2 0 0 1 .93-1.17l8.5-2A1.2 1.2 0 0 1 18.4 4.8v9.7a2.5 2.5 0 1 1-1.5-2.3V7.3l-7.9 1.85v8.35Z" fill="currentColor"/>
-          </svg>
-          <img data-page-music-cover alt="" width="400" height="400" hidden>
+          <img class="music-now__placeholder" src="<%= url_for(firstCoverPath) %>" alt="" width="400" height="400" fetchpriority="high">
+          <img class="music-now__live" data-page-music-cover alt="" width="400" height="400" decoding="async" hidden>
         </div>
       </div>
 
       <div class="music-now__info">
-        <strong data-page-music-title><%= __('music.loading') %></strong>
-        <span data-page-music-artist></span>
+        <strong data-page-music-title><%= firstTitle || __('music.loading') %></strong>
+        <span data-page-music-artist><%= firstArtist %></span>
       </div>
 
       <div class="music-now__bar music-scrubber">
@@ -98,7 +111,7 @@
           <span class="music-tabs__pill" data-music-tabs-pill aria-hidden="true"></span>
           <button class="music-tabs__btn is-active" id="music-tab-playlist" type="button" role="tab" aria-selected="true" aria-controls="music-list-body" tabindex="0" data-music-tab="playlist">
             <span><%= __('music.playlist') %></span>
-            <span class="music-tabs__count" data-music-count>—</span>
+            <span class="music-tabs__count" data-music-count><%= hasSeed ? (seedData.tracks.length + ' ' + __('music.tracks')) : '—' %></span>
           </button>
           <button class="music-tabs__btn" id="music-tab-lyrics" type="button" role="tab" aria-selected="false" aria-controls="music-lyrics-body" tabindex="-1" data-music-tab="lyrics">
             <span><%= __('music.lyrics') %></span>

@@ -2,6 +2,25 @@
 
 Lume 的版本号按里程碑与功能演进递增。第一个公开版本为 `0.13.0`。
 
+## 2.1.1 — 2026-12-25
+
+聚焦 **Lighthouse 12 全站四项满分（Performance / Accessibility / Best Practices / SEO）** 工程优化、音乐馆静态种子机制与界面细节修复：
+
+- **渲染路径与主线程性能工程**：
+  - [scripts/assets.js](scripts/assets.js) 升级为按路由拆分的构建期 CSS/JS 压缩管线（自动输出 `lume.css` 核心包与 `lume-{post,pages,music,friends,ext,print}.css` 分包），结合 `lume-ext.css` 延迟激活与 `content-visibility: auto`，显著压缩首屏关键路径体积。
+  - 内置自托管 Latin Variable 字体（`Inter Variable`、`JetBrains Mono Variable`），移动端采用零延迟原生系统字体栈，桌面端（`>= 769px`）自动启用可变字体。
+  - 重构 [source/js/app.js](source/js/app.js) 启动流程，彻底消除首屏初始化强制回流（Forced Reflow = 0），并将 `boot()` 拆分为 `rAF` + 细粒度宏任务切片。
+- **音乐馆 Stale-While-Revalidate 静态种子与封面优化**：
+  - [scripts/generators.js](scripts/generators.js) 在站点提供 `source/_data/music.json` 时自动生成 `/music.json`；[layout/_partial/music.ejs](layout/_partial/music.ejs) 与 [layout/_partial/capsule.ejs](layout/_partial/capsule.ejs) 支持首曲 SSR 直出与本地 WebP 首图；[source/js/music.js](source/js/music.js) 优先秒开同源种子并在用户交互时后台校验更新，移动端折叠歌单时延迟加载列表缩略图。
+  - 新增 `400×400` 通用默认唱片封面 [source/img/music-cover.webp](source/img/music-cover.webp)；命中本地种子时自动改用 `dns-prefetch` 避免冗余 `preconnect`。
+- **视觉布局修复与交互打磨**：
+  - 恢复顶栏与移动端抽屉的「开往」入口，并支持导航激活态服务端渲染（`aria-current="page"`）。
+  - 将休眠态 `.capsule.is-dormant` 隐藏规则移回核心 `lume.css`，修复非音乐页页脚下方出现无样式音乐胶囊的问题。
+  - 将 `.friends-page` 容器样式迁入 `lume-friends.css` 并补全分类/标签/静态页的 `lume-pages.css` 加载，修复直接刷新时容器留白丢失。
+  - [source/js/friends.js](source/js/friends.js) 友链动态优先复用本地头像并提供字母徽章回退，点击「换一批」升级为统一双行标题高度与真实平滑高度过渡。
+  - 优化关于页「保持联系」卡片布局：保持与左侧「关于我」底部齐平，同时卡片内条目紧凑排布不再分散。
+- **QA 门禁扩展**：[tools/qa.mjs](tools/qa.mjs) 同步支持校验分包后 CSS 完整性与 `lume-ext.css` 异步加载规范。
+
 ## 2.1.0 — 2026-12-14
 
 全面重塑为**极简编辑出版（Minimalist Editorial）**视觉体系，大幅精简重度干扰特性，并补全现代 Web 稳定性与构建期性能工程：

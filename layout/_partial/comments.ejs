@@ -1,7 +1,8 @@
 <%
   const comments = theme.comments || {};
   const twikoo = comments.twikoo || {};
-  const hasComments = !!comments.enable && !!twikoo.envId;
+  const pageObj = (typeof page !== 'undefined' && page) ? page : {};
+  const hasComments = !!comments.enable && !!twikoo.envId && pageObj.comments !== false;
 %>
 <% if (hasComments) { %>
 <section id="comments" class="comments comments--twikoo" data-comments
@@ -12,7 +13,17 @@
          data-cdn="<%= twikoo.cdn || '' %>"
          data-visitor="<%= twikoo.visitor ? 'true' : 'false' %>"
          data-label-loading="<%= __('post.commentsLoading') %>"
-         data-label-error="<%= __('post.commentsError') %>">
+         data-label-error="<%= __('post.commentsError') %>"
+         data-label-input="<%= __('post.commentInput') %>"
+         data-label-nick="<%= __('post.commentNick') %>"
+         data-label-mail="<%= __('post.commentMail') %>"
+         data-label-link="<%= __('post.commentLink') %>"
+         data-label-emoji="<%= __('post.commentEmoji') %>"
+         data-label-preview="<%= __('post.commentPreview') %>"
+         data-label-upload="<%= __('post.commentUpload') %>"
+         data-label-reply="<%= __('post.commentReply') %>"
+         data-label-like="<%= __('post.commentLike') %>"
+         data-label-action="<%= __('post.commentAction') %>">
   <h2 class="comments__title"><%- lume_icon('message') %><%= __('post.comments') %></h2>
   <div class="comments__mount" data-comments-mount></div>
 </section>

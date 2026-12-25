@@ -46,6 +46,18 @@
     }
     if (!modulePromises[fileName]) {
       modulePromises[fileName] = new Promise(function (resolve, reject) {
+        var existing = document.querySelector('script[src*="' + fileName + '"]');
+        if (existing) {
+          existing.addEventListener('load', function () {
+            if (window[globalKey]) resolve(window[globalKey]);
+            else reject(new Error('Missing ' + globalKey));
+          }, { once: true });
+          existing.addEventListener('error', function () {
+            delete modulePromises[fileName];
+            reject(new Error('Failed ' + fileName));
+          }, { once: true });
+          return;
+        }
         var ver = root.getAttribute('data-asset-ver') || '';
         var src = jsBaseUrl() + fileName + (ver ? '?v=' + encodeURIComponent(ver) : '');
         var el = document.createElement('script');
@@ -319,51 +331,71 @@
 
     var panelToken = 0;
     var panelTimer = 0;
-    methods.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var key = btn.getAttribute('data-reward-method');
-        if (btn.classList.contains('is-active')) return;
+    function activateMethod(btn, shouldFocus) {
+      var key = btn.getAttribute('data-reward-method');
+      if (btn.classList.contains('is-active')) {
+        if (shouldFocus) btn.focus();
+        return;
+      }
 
-        var token = ++panelToken;
-        window.clearTimeout(panelTimer);
-        var startHeight = panelsWrap && !reducedMotion() ? panelsWrap.getBoundingClientRect().height : 0;
+      var token = ++panelToken;
+      window.clearTimeout(panelTimer);
+      var startHeight = panelsWrap && !reducedMotion() ? panelsWrap.getBoundingClientRect().height : 0;
 
-        methods.forEach(function (other) {
-          var active = other === btn;
-          other.classList.toggle('is-active', active);
-          other.setAttribute('aria-selected', active ? 'true' : 'false');
-        });
-        if (panelsWrap && !reducedMotion()) {
-          panelsWrap.classList.remove('is-resizing');
-          panelsWrap.style.transition = 'none';
-          panelsWrap.style.height = 'auto';
-        }
-        panels.forEach(function (panel) {
-          var active = panel.getAttribute('data-reward-panel') === key;
-          panel.hidden = !active;
-          panel.classList.toggle('is-active', active);
-        });
+      methods.forEach(function (other) {
+        var active = other === btn;
+        other.classList.toggle('is-active', active);
+        other.setAttribute('aria-selected', active ? 'true' : 'false');
+        other.setAttribute('tabindex', active ? '0' : '-1');
+      });
+      if (shouldFocus) btn.focus();
 
-        if (!panelsWrap || reducedMotion()) return;
-        var endHeight = panelsWrap.getBoundingClientRect().height;
-        if (Math.abs(endHeight - startHeight) < 1) {
-          panelsWrap.style.height = '';
-          panelsWrap.style.transition = '';
-          return;
-        }
-        panelsWrap.style.height = startHeight + 'px';
-        panelsWrap.classList.add('is-resizing');
-        void panelsWrap.offsetHeight;
+      if (panelsWrap && !reducedMotion()) {
+        panelsWrap.classList.remove('is-resizing');
+        panelsWrap.style.transition = 'none';
+        panelsWrap.style.height = 'auto';
+      }
+      panels.forEach(function (panel) {
+        var active = panel.getAttribute('data-reward-panel') === key;
+        panel.hidden = !active;
+        panel.classList.toggle('is-active', active);
+      });
+
+      if (!panelsWrap || reducedMotion()) return;
+      var endHeight = panelsWrap.getBoundingClientRect().height;
+      if (Math.abs(endHeight - startHeight) < 1) {
+        panelsWrap.style.height = '';
         panelsWrap.style.transition = '';
-        window.requestAnimationFrame(function () {
-          if (token !== panelToken) return;
-          panelsWrap.style.height = endHeight + 'px';
-        });
-        panelTimer = window.setTimeout(function () {
-          if (token !== panelToken) return;
-          panelsWrap.classList.remove('is-resizing');
-          panelsWrap.style.height = '';
-        }, 300);
+        return;
+      }
+      panelsWrap.style.height = startHeight + 'px';
+      panelsWrap.classList.add('is-resizing');
+      void panelsWrap.offsetHeight;
+      panelsWrap.style.transition = '';
+      window.requestAnimationFrame(function () {
+        if (token !== panelToken) return;
+        panelsWrap.style.height = endHeight + 'px';
+      });
+      panelTimer = window.setTimeout(function () {
+        if (token !== panelToken) return;
+        panelsWrap.classList.remove('is-resizing');
+        panelsWrap.style.height = '';
+      }, 300);
+    }
+
+    methods.forEach(function (btn, idx) {
+      btn.addEventListener('click', function () {
+        activateMethod(btn, false);
+      });
+      btn.addEventListener('keydown', function (event) {
+        var nextIdx = -1;
+        if (event.key === 'ArrowRight') nextIdx = (idx + 1) % methods.length;
+        else if (event.key === 'ArrowLeft') nextIdx = (idx - 1 + methods.length) % methods.length;
+        else if (event.key === 'Home') nextIdx = 0;
+        else if (event.key === 'End') nextIdx = methods.length - 1;
+        if (nextIdx === -1) return;
+        event.preventDefault();
+        activateMethod(methods[nextIdx], true);
       });
     });
   }
@@ -377,6 +409,11 @@
       if (tag === 'IFRAME' || tag === 'ABBR' || tag === 'INPUT' || tag === 'TEXTAREA') return;
       var tip = element.getAttribute('title');
       if (!tip || element.hasAttribute('data-tip')) return;
+      var hasLabel =
+        element.hasAttribute('aria-label') ||
+        element.hasAttribute('aria-labelledby') ||
+        !!(element.textContent && element.textContent.trim());
+      if (!hasLabel) element.setAttribute('aria-label', tip);
       element.setAttribute('data-tip', tip);
       element.removeAttribute('title');
       element.classList.add('has-tip');
@@ -403,6 +440,7 @@
       initReward();
 
       if (window.LumeMusic) {
+        if (typeof window.LumeMusic.boot === 'function') window.LumeMusic.boot();
         window.LumeMusic.init();
       } else if ($('[data-music-page]')) {
         loadExtraModule('music.js', 'LumeMusic', function (api) {

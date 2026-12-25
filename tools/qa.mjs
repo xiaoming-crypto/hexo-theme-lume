@@ -114,11 +114,11 @@ function checkJsSyntax(files, label) {
   else pass(label, `${files.length} files clean`);
 }
 
-function checkCssIntegrity(filePath, label) {
+function checkCssIntegrity(filePath, label, checkTokens = true) {
   const css = fs.readFileSync(filePath, 'utf8');
   const openCount = (css.match(/\{/g) || []).length;
   const closeCount = (css.match(/\}/g) || []).length;
-  const missingTokens = REQUIRED_CSS_TOKENS.filter(tok => !css.includes(tok));
+  const missingTokens = checkTokens ? REQUIRED_CSS_TOKENS.filter(tok => !css.includes(tok)) : [];
   if (openCount !== closeCount) {
     fail(label, `brace mismatch ${openCount} vs ${closeCount}`);
   } else if (missingTokens.length) {
@@ -250,17 +250,19 @@ if (siteArg) {
     const idx = fs.readFileSync(path.join(pub, 'index.html'), 'utf8');
     const cssLinks = idx.match(/<link\b[^>]*rel=["']stylesheet["'][^>]*>/gi) || [];
     const expectedHref = `/css/lume.css?v=${pkgVersion}`;
-    const hasExpectedCss = cssLinks.length === 1 && cssLinks[0].includes(expectedHref);
+    const hasExpectedCss = cssLinks.some(tag => tag.includes(expectedHref));
+    const hasExtAsync = idx.includes(`/css/lume-ext.css?v=${pkgVersion}`) && idx.includes('as="style"');
+    const hasPrintCss = cssLinks.some(tag => tag.includes(`/css/lume-print.css?v=${pkgVersion}`) && /media=["']print["']/i.test(tag));
     const hasNavPill = idx.includes('data-nav-pill');
     const hasSearchAction = idx.includes('/?q={search_term_string}');
 
-    if (!hasExpectedCss || !hasNavPill || !hasSearchAction) {
+    if (!hasExpectedCss || !hasExtAsync || !hasPrintCss || !hasNavPill || !hasSearchAction) {
       fail(
         'Built index.html checks',
-        `cssLinks=${cssLinks.length}, expectedHref=${hasExpectedCss}, navPill=${hasNavPill}, searchAction=${hasSearchAction}`
+        `cssLinks=${cssLinks.length}, core=${hasExpectedCss}, extAsync=${hasExtAsync}, print=${hasPrintCss}, navPill=${hasNavPill}, searchAction=${hasSearchAction}`
       );
     } else {
-      pass('Built index.html checks', `1 stylesheet (${expectedHref}), nav pill & SearchAction OK`);
+      pass('Built index.html checks', `split CSS (${expectedHref} + async ext + print), nav pill & SearchAction OK`);
     }
 
     const notFound = fs.readFileSync(path.join(pub, '404.html'), 'utf8');
@@ -304,8 +306,36 @@ if (siteArg) {
     if (!builtJsFiles.length) fail('Built JS syntax check', 'No built JS files in public/js');
     else checkJsSyntax(builtJsFiles, 'Built JS syntax check');
 
-    /* 8. Built CSS integrity check (validates minified CSS) --- */
-    checkCssIntegrity(path.join(pub, 'css', 'lume.css'), 'Built CSS brace & tokens');
+    /* 8. Built CSS integrity check (validates split minified CSS) --- */
+    const builtCssFiles = walk(path.join(pub, 'css'), ['.css']);
+    let combinedBuiltCss = '';
+    let cssBraceErrors = [];
+    for (const cf of builtCssFiles) {
+      const content = fs.readFileSync(cf, 'utf8');
+      combinedBuiltCss += '\n' + content;
+      const openCount = (content.match(/\{/g) || []).length;
+      const closeCount = (content.match(/\}/g) || []).length;
+      if (openCount !== closeCount) {
+        cssBraceErrors.push(`${path.basename(cf)}: ${openCount} vs ${closeCount}`);
+      }
+    }
+    const missingBuiltTokens = REQUIRED_CSS_TOKENS.filter(tok => !combinedBuiltCss.includes(tok));
+    if (cssBraceErrors.length || missingBuiltTokens.length) {
+      fail(
+        'Built CSS brace & tokens',
+        [
+          cssBraceErrors.length ? `braces=[${cssBraceErrors.join(', ')}]` : '',
+          missingBuiltTokens.length ? `missing=[${missingBuiltTokens.join(', ')}]` : ''
+        ]
+          .filter(Boolean)
+          .join(' | ')
+      );
+    } else {
+      pass(
+        'Built CSS brace & tokens',
+        `${builtCssFiles.length} bundles (${Buffer.byteLength(combinedBuiltCss, 'utf8')} B total) clean`
+      );
+    }
 
     /* 9. Built SEO canonical, og:url & JSON-LD checks --------- */
     const seoBad = [];

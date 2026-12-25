@@ -6,7 +6,24 @@
  * - {% tabs [syncGroup] %} <!-- tab Title --> ... <!-- endtab --> {% endtabs %}
  */
 
-let tabsCounter = 0;
+const tabsCounterMap = new Map();
+let fallbackTabsCounter = 0;
+
+function nextTabsGroupId(ctx) {
+  const key = ctx && (ctx._id || ctx.path || ctx.source || ctx.slug);
+  if (!key) {
+    fallbackTabsCounter += 1;
+    return `lume-tabs-${fallbackTabsCounter}`;
+  }
+  const next = (tabsCounterMap.get(key) || 0) + 1;
+  tabsCounterMap.set(key, next);
+  return `lume-tabs-${next}`;
+}
+
+hexo.extend.filter.register('before_generate', function () {
+  tabsCounterMap.clear();
+  fallbackTabsCounter = 0;
+});
 
 function extractTagImages(html) {
   const images = [];
@@ -62,7 +79,7 @@ hexo.extend.tag.register('tabs', function (args, content) {
     return hexo.render.renderSync({ text: raw.trim(), engine: 'markdown' });
   }
 
-  const groupId = `lume-tabs-${++tabsCounter}`;
+  const groupId = nextTabsGroupId(this);
   const syncAttr = syncGroup
     ? ` data-tabs-sync="${syncGroup.replace(/"/g, '&quot;')}"`
     : '';

@@ -100,5 +100,13 @@ hexo.extend.generator.register('lume', function (locals) {
     });
   }
 
+  const musicSeed = locals.data && locals.data.music;
+  if (musicSeed && Array.isArray(musicSeed.tracks) && musicSeed.tracks.length > 0) {
+    routes.push({
+      path: 'music.json',
+      data: JSON.stringify(musicSeed.tracks),
+    });
+  }
+
   return routes;
 });

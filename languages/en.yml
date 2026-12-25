@@ -79,6 +79,17 @@ post:
   related: Related posts
   series: Series
   tocDrawer: Contents
+  codeRegion: Code block
+  commentInput: Comment content
+  commentNick: Nickname
+  commentMail: Email
+  commentLink: Website
+  commentEmoji: Insert emoji
+  commentPreview: Preview
+  commentUpload: Upload image
+  commentReply: Reply to comment
+  commentLike: Like
+  commentAction: Comment action
   outdatedNotice: Last updated {days} days ago ({date}). Some details or versions may be outdated.
 
 reward:

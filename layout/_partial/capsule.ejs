@@ -1,12 +1,20 @@
 <%
   const m = theme.music || {};
+  const capsuleSeed = site && site.data && site.data.music;
+  const hasSeed = !!(
+    capsuleSeed &&
+    Array.isArray(capsuleSeed.tracks) &&
+    capsuleSeed.tracks.length > 0 &&
+    (!capsuleSeed.id || String(capsuleSeed.id) === String(m.id || ''))
+  );
   if (m.enable && m.capsule !== false) {
 %>
-<div class="capsule is-dormant" data-music-capsule aria-hidden="true"
+<div class="capsule is-dormant" data-music-capsule aria-hidden="true" inert
      data-id="<%= m.id || '' %>"
      data-server="<%= m.server || 'netease' %>"
      data-api="<%= m.api || '' %>"
      data-fallback-api="<%= m.fallbackApi || '' %>"
+     data-seed="<%= hasSeed ? url_for('/music.json') : '' %>"
      data-volume="<%= typeof m.volume === 'number' ? m.volume : 0.7 %>"
      data-playlist="<%= m.playlistUrl || '#' %>"
      data-label-play="<%= __('music.play') %>"
@@ -19,7 +27,7 @@
      data-label-tracks="<%= __('music.tracks') %>">
   <audio data-music-audio preload="none"></audio>
 
-  <div class="capsule__panel" data-music-panel aria-hidden="true">
+  <div class="capsule__panel" data-music-panel aria-hidden="true" inert>
     <span class="capsule__grabber" aria-hidden="true"></span>
 
     <div class="capsule__head">

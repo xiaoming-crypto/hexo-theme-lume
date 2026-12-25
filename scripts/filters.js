@@ -181,25 +181,47 @@ function renderCallouts(content) {
       `<span class="callout__icon" aria-hidden="true">` +
       `<svg class="lume-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">${item.svg}</svg>` +
       '</span>';
+    const firstTrim = String(first || '').trim();
+    const bodyInner = (firstTrim ? `<p>${first}</p>` : '') + rest;
 
     return (
       `<aside class="callout callout--${key.toLowerCase()}" role="note">` +
       `${icon}` +
       `<p class="callout__label">${item.label}</p>` +
-      `<div class="callout__body"><p>${first}</p>${rest}</div>` +
+      `<div class="callout__body">${bodyInner}</div>` +
       '</aside>'
     );
   });
 }
 
 function wrapFigure(image, itemClass) {
-  const altMatch = image.match(/\balt\s*=\s*"([^"]*)"/i);
-  const alt = altMatch ? altMatch[1].trim() : '';
+  const altMatch = image.match(/\balt\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+  const alt = altMatch ? (altMatch[1] !== undefined ? altMatch[1] : (altMatch[2] || '')).trim() : '';
   return (
     `<figure class="${itemClass}">` +
     image +
     (alt ? `<figcaption>${alt}</figcaption>` : '') +
     '</figure>'
+  );
+}
+
+function stripHighlightTables(content) {
+  return content.replace(
+    /<figure([^>]*\bclass\s*=\s*"[^"]*\bhighlight\b[^"]*"[^>]*)>([\s\S]*?)<\/figure>/gi,
+    (match, attrs, inner) => {
+      const codeCell = inner.match(/<td\b[^>]*\bclass\s*=\s*"[^"]*\bcode\b[^"]*"[^>]*>([\s\S]*?)<\/td>/i);
+      if (!codeCell) return match;
+      let startLine = '';
+      const gutterMatch = inner.match(/<td\b[^>]*\bclass\s*=\s*"[^"]*\bgutter\b[^"]*"[^>]*>[\s\S]*?<span\b[^>]*\bclass\s*=\s*"line"[^>]*>(\d+)<\/span>/i);
+      if (gutterMatch) {
+        const n = parseInt(gutterMatch[1], 10);
+        if (Number.isFinite(n) && n > 1) startLine = ` data-line-start="${n}"`;
+      }
+      const figcapMatch = inner.match(/<figcaption\b[\s\S]*?<\/figcaption>/i);
+      const figcap = figcapMatch ? figcapMatch[0] : '';
+      const cleanAttrs = attrs.replace(/\s*data-line-start\s*=\s*"[^"]*"/gi, '');
+      return `<figure${cleanAttrs}${startLine}>${figcap}${codeCell[1]}</figure>`;
+    }
   );
 }
 
@@ -291,6 +313,7 @@ hexo.extend.filter.register('after_post_render', function (data) {
 
   const sourceDir = (this && this.source_dir) || (typeof hexo !== 'undefined' && hexo.source_dir) || '';
   data.content = renderCallouts(data.content);
+  data.content = stripHighlightTables(data.content);
   data.content = enhanceImages(data.content, sourceDir);
   data.content = secureLinks(data.content);
   data.content = ensureHeadingIds(data.content);

@@ -12,6 +12,22 @@
   const mark = brand.mark || (config.author ? String(config.author).slice(0, 1) : (config.title || 'L').slice(0, 1));
   const travelling = theme.travelling || {};
   const randomPost = theme.randomPost || {};
+  const rawPagePath = (typeof pageData !== 'undefined' && pageData && pageData.path) ? String(pageData.path) : '';
+  const currentNavPath = '/' + rawPagePath.replace(/index\.html$/i, '').replace(/^\/+/, '');
+  let hasDirectNavMatch = false;
+  nav.forEach(function (item) {
+    const p = String(item.path || '/');
+    if (/^(https?:)?\/\//i.test(p) || p.indexOf('mailto:') === 0) return;
+    const base = p === '/' ? '/' : (p.endsWith('/') ? p : p + '/');
+    if (p === '/' ? currentNavPath === '/' : currentNavPath.indexOf(base) === 0) hasDirectNavMatch = true;
+  });
+  const isLibraryNavSubpath = !hasDirectNavMatch && (currentNavPath.indexOf('/categories/') === 0 || currentNavPath.indexOf('/tags/') === 0);
+  function isNavItemActive(itemPath) {
+    const p = String(itemPath || '/');
+    if (/^(https?:)?\/\//i.test(p) || p.indexOf('mailto:') === 0) return false;
+    const base = p === '/' ? '/' : (p.endsWith('/') ? p : p + '/');
+    return (p === '/' ? currentNavPath === '/' : currentNavPath.indexOf(base) === 0) || (isLibraryNavSubpath && base === '/archives/');
+  }
 %>
 <header class="site-header" data-header>
   <div class="header__inner">
@@ -39,10 +55,11 @@
       <span class="site-nav__pill" data-nav-pill aria-hidden="true"></span>
       <% nav.forEach(function (item) { %>
         <% var external = /^(https?:)?\/\//i.test(item.path) || item.path.indexOf('mailto:') === 0; %>
+        <% var active = isNavItemActive(item.path); %>
         <% if (external) { %>
           <a class="nav-link nav-link--external" href="<%= item.path %>" data-nav-path="<%= item.path %>" target="_blank" rel="noopener noreferrer"><%= item.label %><span class="nav-link__out" aria-hidden="true">↗</span></a>
         <% } else { %>
-          <a class="nav-link" href="<%= url_for(item.path) %>" data-nav-path="<%= item.path %>"><%= item.label %></a>
+          <a class="nav-link<%= active ? ' is-active' : '' %>" href="<%= url_for(item.path) %>" data-nav-path="<%= item.path %>"<% if (active) { %> aria-current="page"<% } %>><%= item.label %></a>
         <% } %>
       <% }); %>
     </nav>
@@ -87,7 +104,8 @@
   <nav class="mobile-nav__list" aria-label="<%= __('a11y.nav') %>">
     <% nav.forEach(function (item, i) { %>
       <% var external = /^(https?:)?\/\//i.test(item.path) || item.path.indexOf('mailto:') === 0; %>
-      <a class="nav-link<%= external ? ' nav-link--external' : '' %>" href="<%= external ? item.path : url_for(item.path) %>" data-nav-path="<%= item.path %>" style="--i: <%= i %>"<% if (external) { %> target="_blank" rel="noopener noreferrer"<% } %>>
+      <% var active = isNavItemActive(item.path); %>
+      <a class="nav-link<%= external ? ' nav-link--external' : '' %><%= active ? ' is-active' : '' %>" href="<%= external ? item.path : url_for(item.path) %>" data-nav-path="<%= item.path %>" style="--i: <%= i %>"<% if (external) { %> target="_blank" rel="noopener noreferrer"<% } %><% if (active) { %> aria-current="page"<% } %>>
         <%= item.label %><% if (external) { %><span class="nav-link__out" aria-hidden="true">↗</span><% } %>
       </a>
     <% }); %>

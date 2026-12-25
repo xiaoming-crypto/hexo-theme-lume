@@ -79,6 +79,17 @@ post:
   related: 延伸阅读
   series: 系列专栏
   tocDrawer: 目录
+  codeRegion: 代码块
+  commentInput: 评论内容
+  commentNick: 昵称
+  commentMail: 邮箱
+  commentLink: 网址
+  commentEmoji: 插入表情
+  commentPreview: 预览
+  commentUpload: 上传图片
+  commentReply: 回复评论
+  commentLike: 点赞
+  commentAction: 评论操作
   outdatedNotice: 本文最后更新于 {days} 天前（{date}），文中部分内容或环境版本可能已发生变化，请结合实际情况参考。
 
 reward:

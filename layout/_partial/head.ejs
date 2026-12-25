@@ -32,9 +32,25 @@
   const canonical = full_url_for(cleanPath(pd.path));
   const cover = pd.cover || seo.ogImage;
   const ogImage = cover ? (/^https?:\/\//i.test(cover) ? cover : full_url_for(cover)) : '';
-  const robots = (layout === 'search' || layout === '404')
+  const isNoindex = layout === 'search' || layout === '404';
+  const robots = isNoindex
     ? 'noindex, follow'
     : (seo.robots || 'index, follow');
+  const siteLogoPath = theme.appleTouchIcon || theme.favicon || '';
+  const siteLogoUrl = siteLogoPath
+    ? (/^https?:\/\//i.test(siteLogoPath) ? siteLogoPath : full_url_for(siteLogoPath))
+    : '';
+  let musicApiOrigin = '';
+  if (pd.type === 'music' && theme.music && theme.music.api) {
+    try {
+      const parsedApi = new URL(theme.music.api);
+      if (parsedApi.protocol === 'https:' || parsedApi.protocol === 'http:') {
+        musicApiOrigin = parsedApi.origin;
+      }
+    } catch (error) {
+      musicApiOrigin = '';
+    }
+  }
 
   const tagList = pd.tags && pd.tags.toArray ? pd.tags.toArray().map(tag => tag.name) : [];
   const catObjects = pd.categories && pd.categories.toArray ? pd.categories.toArray() : [];
@@ -87,7 +103,9 @@
       url: canonical,
       mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
       isPartOf: { '@type': 'WebSite', name: config.title, url: siteUrl },
-      publisher: { '@type': 'Organization', name: config.title, url: siteUrl }
+      publisher: siteLogoUrl
+        ? { '@type': 'Organization', name: config.title, url: siteUrl, logo: { '@type': 'ImageObject', url: siteLogoUrl } }
+        : { '@type': 'Organization', name: config.title, url: siteUrl }
     };
     if (keywords) graph.keywords = keywords;
     if (!socialImage) delete graph.image;
@@ -168,7 +186,7 @@
 <meta data-managed-meta name="description" content="<%= description %>">
 <meta data-managed-meta name="author" content="<%= authorName %>">
 <meta data-managed-meta name="robots" content="<%= robots %>">
-<link data-managed-meta rel="canonical" href="<%= canonical %>">
+<% if (!isNoindex) { %><link data-managed-meta rel="canonical" href="<%= canonical %>"><% } %>
 <% if (pd.prev && typeof pd.prev_link === 'string') { %><link data-managed-meta rel="prev" href="<%= full_url_for(cleanPath(pd.prev_link || '/')) %>"><% } %>
 <% if (pd.next && pd.next_link) { %><link data-managed-meta rel="next" href="<%= full_url_for(cleanPath(pd.next_link)) %>"><% } %>
 <% if (keywords) { %><meta data-managed-meta name="keywords" content="<%= keywords %>"><% } %>
@@ -176,7 +194,7 @@
 <meta data-managed-meta property="og:type" content="<%= isPost ? 'article' : (isAbout ? 'profile' : 'website') %>">
 <meta data-managed-meta property="og:title" content="<%= heading || pageTitle %>">
 <meta data-managed-meta property="og:description" content="<%= description %>">
-<meta data-managed-meta property="og:url" content="<%= canonical %>">
+<% if (!isNoindex) { %><meta data-managed-meta property="og:url" content="<%= canonical %>"><% } %>
 <meta data-managed-meta property="og:site_name" content="<%= config.title %>">
 <meta data-managed-meta property="og:locale" content="<%= locale %>">
 <% if (ogImage) { %>
@@ -199,9 +217,26 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8f8f6">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0b0d">
-<link rel="preload" as="style" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.min.css" crossorigin data-font-preload>
-<link rel="preload" as="style" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono@5/index.min.css" crossorigin data-font-preload>
-<script>document.querySelectorAll('link[data-font-preload]').forEach(function(l){var s=document.createElement('link');s.rel='stylesheet';s.href=l.href;s.crossOrigin='anonymous';document.head.appendChild(s);});</script>
+<% if (pd.type === 'music') { %>
+<%
+  const headMusicSeed = site && site.data && site.data.music;
+  const hasMusicSeed = !!(
+    headMusicSeed &&
+    Array.isArray(headMusicSeed.tracks) &&
+    headMusicSeed.tracks.length > 0 &&
+    (!headMusicSeed.id || !theme.music || String(headMusicSeed.id) === String(theme.music.id || ''))
+  );
+%>
+<% if (hasMusicSeed) { %>
+<% if (musicApiOrigin) { %><link rel="dns-prefetch" href="<%= musicApiOrigin %>"><% } %>
+<link rel="dns-prefetch" href="https://p1.music.126.net">
+<link rel="dns-prefetch" href="https://p2.music.126.net">
+<% } else { %>
+<% if (musicApiOrigin) { %><link rel="preconnect" href="<%= musicApiOrigin %>" crossorigin><% } %>
+<link rel="preconnect" href="https://p1.music.126.net" crossorigin>
+<link rel="preconnect" href="https://p2.music.126.net" crossorigin>
+<% } %>
+<% } %>
 
 <% if (theme.favicon) { %><link rel="icon" href="<%= url_for(theme.favicon) %>"><% } %>
 <% if (theme.appleTouchIcon) { %><link rel="apple-touch-icon" href="<%= url_for(theme.appleTouchIcon) %>"><% } %>

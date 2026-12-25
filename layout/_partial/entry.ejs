@@ -3,6 +3,9 @@
   const gridMode = typeof isGrid !== 'undefined' && !!isGrid;
   const cardVariant = (typeof variant === 'string' && variant) ? variant : (gridMode ? 'trio' : 'list');
   const isLead = cardVariant === 'lead';
+  const titleTag = (typeof headingTag === 'string' && headingTag === 'h2') ? 'h2' : 'h3';
+  const isFirstEntry = index === 0;
+  const imgLoading = (isFirstEntry || (gridMode && index < 3)) ? 'eager' : 'lazy';
   const categories = (post.categories && post.categories.toArray) ? post.categories.toArray() : [];
   const primaryCategory = categories.length ? categories[0] : null;
   const excerpt = listOptions.showExcerpt === false ? '' : lume_excerpt(post, listOptions.excerptLength || 120);
@@ -15,7 +18,7 @@
   <a class="entry__link" href="<%= url_for(post.path) %>">
     <% if (showThumb) { %>
       <div class="entry__media" aria-hidden="true">
-        <img src="<%= cover %>" alt="" width="<%= isLead ? 960 : 640 %>" height="<%= isLead ? 540 : 360 %>" loading="<%= isLead ? 'eager' : 'lazy' %>"<% if (isLead) { %> fetchpriority="high"<% } %> decoding="async">
+        <img src="<%= cover %>" alt="" width="<%= isLead ? 960 : 640 %>" height="<%= isLead ? 540 : 360 %>" loading="<%= imgLoading %>"<% if (isFirstEntry) { %> fetchpriority="high"<% } %> decoding="async">
       </div>
     <% } %>
 
@@ -27,7 +30,7 @@
         </div>
       <% } %>
 
-      <h3 class="entry__title"><%= post.title %></h3>
+      <<%= titleTag %> class="entry__title"><%= post.title %></<%= titleTag %>>
 
       <% if (excerpt) { %><p class="entry__excerpt"><%= excerpt %></p><% } %>
 

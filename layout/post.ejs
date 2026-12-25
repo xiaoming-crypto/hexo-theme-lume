@@ -10,7 +10,7 @@
   const updated = post.updated && post.date && (post.updated.valueOf() - post.date.valueOf() > 60000);
   const comments = theme.comments || {};
   const twikoo = comments.twikoo || {};
-  const hasComments = !!comments.enable && !!twikoo.envId;
+  const hasComments = !!comments.enable && !!twikoo.envId && post.comments !== false;
   const relatedConf = postOptions.related || {};
   const relatedPosts = relatedConf.enable === false ? [] : lume_related_posts(post, relatedConf.count || 3);
   const seriesPosts = lume_series_posts(post);
@@ -165,7 +165,9 @@
           <div class="reward-methods" role="tablist" aria-label="<%= __('reward.methods') %>">
             <% rewardKeys.forEach(function (key, index) { %>
             <button class="reward-method<%= index === 0 ? ' is-active' : '' %>" type="button" role="tab"
+                    id="reward-tab-<%= key %>"
                     aria-selected="<%= index === 0 ? 'true' : 'false' %>"
+                    tabindex="<%= index === 0 ? '0' : '-1' %>"
                     aria-controls="reward-panel-<%= key %>" data-reward-method="<%= key %>">
               <span class="reward-method__dot" aria-hidden="true"></span><%= rewardMethods[key].label || key %>
             </button>
@@ -174,12 +176,14 @@
 
           <div class="reward-panels">
             <% rewardKeys.forEach(function (key, index) { %>
-            <figure class="reward-panel<%= index === 0 ? ' is-active' : '' %>" id="reward-panel-<%= key %>" role="tabpanel" data-reward-panel="<%= key %>"<%= index === 0 ? '' : ' hidden' %>>
-              <% if (rewardMethods[key].image) { %>
-                <img class="reward-panel__qr" src="<%= url_for(rewardMethods[key].image) %>" alt="<%= __('reward.qr', rewardMethods[key].label || key) %>" width="220" height="220" loading="lazy" decoding="async">
-              <% } %>
-              <figcaption><%= __('reward.qr', rewardMethods[key].label || key) %></figcaption>
-            </figure>
+            <div class="reward-panel<%= index === 0 ? ' is-active' : '' %>" id="reward-panel-<%= key %>" role="tabpanel" aria-labelledby="reward-tab-<%= key %>" data-reward-panel="<%= key %>"<%= index === 0 ? '' : ' hidden' %>>
+              <figure>
+                <% if (rewardMethods[key].image) { %>
+                  <img class="reward-panel__qr" src="<%= url_for(rewardMethods[key].image) %>" alt="<%= __('reward.qr', rewardMethods[key].label || key) %>" width="220" height="220" loading="lazy" decoding="async">
+                <% } %>
+                <figcaption><%= __('reward.qr', rewardMethods[key].label || key) %></figcaption>
+              </figure>
+            </div>
             <% }); %>
           </div>
 

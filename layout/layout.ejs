@@ -3,13 +3,19 @@
   const layoutName = pageData.layout || (pageData.archive ? 'archive' : (typeof pageData.category === 'string' ? 'category' : (typeof pageData.tag === 'string' ? 'tag' : (pageData.__index ? 'index' : 'page'))));
   const motion = theme.motion || {};
   const flag = value => (value === false ? 'false' : 'true');
-  const brandColor = theme.accent || '#f5822a';
+  const brandColor = theme.accent || '#1f56d8';
   const brandDark = theme.accentDark || brandColor;
   const selection = (theme.color && theme.color.textSelection) || '#ffd166';
   const assetVer = lume_version();
   const codeConf = theme.code || {};
   const mathConf = theme.math || {};
   const mermaidConf = theme.mermaid || {};
+  const pageType = pageData.type || '';
+  const isMusicPage = pageType === 'music';
+  const isFriendsPage = pageType === 'link' || pageType === 'friends';
+  const isPostPage = layoutName === 'post';
+  const isSubPage = layoutName === 'archive' || layoutName === '404' || layoutName === 'category' || layoutName === 'tag' || (layoutName === 'page' && !isMusicPage && !isFriendsPage);
+  const needPostCss = isPostPage || ((isFriendsPage || pageType === 'about' || (layoutName === 'page' && !isMusicPage && !isFriendsPage && pageType !== 'categories' && pageType !== 'tags')) && !!(pageData.content && String(pageData.content).trim()));
 %>
 <!DOCTYPE html>
 <html lang="<%= config.language || 'zh-CN' %>" class="no-js" data-theme="light"
@@ -43,6 +49,7 @@
       data-label-unwrap="<%= __('action.unwrap') %>"
       data-label-expand-code="<%= __('action.expandCode') %>"
       data-label-collapse-code="<%= __('action.collapseCode') %>"
+      data-label-code-region="<%= __('post.codeRegion') %>"
       data-label-copy-link="<%= __('action.copyLink') %>"
       data-label-link-copied="<%= __('action.linkCopied') %>"
       data-label-focus-mode="<%= __('action.focusMode') %>"
@@ -71,8 +78,17 @@
   </script>
   <%- partial('_partial/head', { pageData: pageData }) %>
   <link rel="stylesheet" href="<%= url_for('/css/lume.css') %>?v=<%= assetVer %>">
+  <% if (isPostPage) { %><link rel="stylesheet" href="<%= url_for('/css/lume-post.css') %>?v=<%= assetVer %>" data-route-css="post"><% } else if (needPostCss) { %><link rel="preload" as="style" fetchpriority="low" href="<%= url_for('/css/lume-post.css') %>?v=<%= assetVer %>" data-route-css="post" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="<%= url_for('/css/lume-post.css') %>?v=<%= assetVer %>"></noscript><% } %>
+  <% if (isSubPage) { %><link rel="stylesheet" href="<%= url_for('/css/lume-pages.css') %>?v=<%= assetVer %>" data-route-css="pages"><% } %>
+  <% if (isMusicPage) { %><link rel="stylesheet" href="<%= url_for('/css/lume-music.css') %>?v=<%= assetVer %>" data-route-css="music"><% } %>
+  <% if (isFriendsPage) { %><link rel="stylesheet" href="<%= url_for('/css/lume-friends.css') %>?v=<%= assetVer %>" data-route-css="friends"><% } %>
+  <link rel="preload" as="style" fetchpriority="low" href="<%= url_for('/css/lume-ext.css') %>?v=<%= assetVer %>" onload="this.onload=null;var l=this;requestAnimationFrame(function(){setTimeout(function(){l.rel='stylesheet'},40)})">
+  <noscript><link rel="stylesheet" href="<%= url_for('/css/lume-ext.css') %>?v=<%= assetVer %>"></noscript>
+  <link rel="stylesheet" href="<%= url_for('/css/lume-print.css') %>?v=<%= assetVer %>" media="print">
   <script defer src="<%= url_for('/js/fluid.js') %>?v=<%= assetVer %>"></script>
   <script defer src="<%= url_for('/js/extras.js') %>?v=<%= assetVer %>"></script>
+  <% if (isMusicPage) { %><script defer src="<%= url_for('/js/music.js') %>?v=<%= assetVer %>"></script><% } %>
+  <% if (isFriendsPage) { %><script defer src="<%= url_for('/js/friends.js') %>?v=<%= assetVer %>"></script><% } %>
   <script defer src="<%= url_for('/js/app.js') %>?v=<%= assetVer %>"></script>
 </head>
 <body class="layout-<%= layoutName %>">

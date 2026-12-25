@@ -1,6 +1,6 @@
 {
   "name": "hexo-theme-lume",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Lume — a minimalist editorial Hexo theme with 240Hz spring physics, curated projects showcase, route-split modules, and zero build dependencies.",
   "scripts": {
     "qa": "node tools/qa.mjs",

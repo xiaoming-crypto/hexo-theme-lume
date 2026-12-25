@@ -1,12 +1,12 @@
 # Lume
 
-> 一套遵循 **Minimalist Editorial × Fluid Motion** 美学、面向长文深阅读与物理流畅交互的零依赖 Hexo 主题（当前版本：`v2.1.0`）。
+> 一套遵循 **Minimalist Editorial × Fluid Motion** 美学、面向长文深阅读与物理流畅交互的零依赖 Hexo 主题（当前版本：`v2.1.1`）。
 
 **Lume** 以克制的出版物排版与高精度工程细节为核心：Warm Porcelain（`#f8f8f6` / `#fcfcfb`）与 Obsidian Ink（`#0b0b0d` / `#141417`）双色空间、深钴蓝（`#1f56d8` / `#6b9eff`）克制点缀、`Inter` / `JetBrains Mono` 可变字体与中文光学混排、240Hz 子步进流体弹簧内核（[source/js/fluid.js](./source/js/fluid.js)），以及首屏直达内容的无干扰阅读体验。
 
 主题坚持**零外部打包工具依赖、构建期自动瘦身与按需加载**：源码层面保持单一 8 层原生样式表 [source/css/lume.css](./source/css/lume.css) 与模块化 ES5 脚本，构建时通过内置过滤器 [scripts/assets.js](./scripts/assets.js) 自动压缩 CSS/JS 并只在对应页面懒加载 `music.js` 与 `friends.js`。
 
-- **版本**：`2.1.0`（从 `2.0.x` 或 `1.x` 升级请参阅 [UPGRADE.md](./UPGRADE.md)，迭代细节见 [CHANGELOG.md](./CHANGELOG.md)）
+- **版本**：`2.1.1`（从 `2.0.x` 或 `1.x` 升级请参阅 [UPGRADE.md](./UPGRADE.md)，迭代细节见 [CHANGELOG.md](./CHANGELOG.md)）
 - **环境要求**：Hexo `7.x` / `8.x`，Node.js `>= 18`
 - **本地预览**：`npx hexo clean && npx hexo server` 后访问 `http://localhost:4000`
 - **开源许可**：[MIT](./LICENSE)

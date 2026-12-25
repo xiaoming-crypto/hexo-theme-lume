@@ -22,7 +22,7 @@
 
   <div class="entries entries--grid">
     <% page.posts.each(function (post, index) { %>
-      <%- partial('_partial/entry', { post: post, index: index, isGrid: true, variant: 'trio' }) %>
+      <%- partial('_partial/entry', { post: post, index: index, isGrid: true, variant: 'trio', headingTag: 'h2' }) %>
     <% }); %>
   </div>
 
