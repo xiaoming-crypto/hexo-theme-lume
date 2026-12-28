@@ -2,6 +2,14 @@
 
 Lume 的版本号按里程碑与功能演进递增。第一个公开版本为 `0.13.0`。
 
+## 2.1.2 — 2026-12-29
+
+升级内置 Twikoo 评论前端至 `2.0.23`，优化 CDN 回退与 Twikoo 2.x 兼容性：
+
+- **Twikoo 前端升级至 `2.0.23` 与按需选包**：[source/js/app.js](source/js/app.js) 中 `loadTwikooScript(cdn, envId)` 升级默认版本至 `2.0.23`；对 HTTP/HTTPS 自建或 Vercel 后端（`envId` 以 `http(s)://` 开头）自动加载精简版 `twikoo.min.js`（省去未使用的 CloudBase SDK），腾讯云云开发环境继续自动加载 `twikoo.all.min.js`。
+- **替换失效备用 CDN**：移除已不可达的 `cdn.staticfile.org` 源，改为 `cdn.jsdelivr.net` → `s4.zstatic.net` → `unpkg.com` 三级回退链。
+- **Twikoo 2.x 无障碍补丁兼容**：`patchTwikooDom` 输入框选择器扩展为 `textarea.tk-textarea__inner, textarea.el-textarea__inner`，兼容 Twikoo 2.0 移除 Element UI 后的 DOM 结构。
+
 ## 2.1.1 — 2026-12-25
 
 聚焦 **Lighthouse 12 全站四项满分（Performance / Accessibility / Best Practices / SEO）** 工程优化、音乐馆静态种子机制与界面细节修复：

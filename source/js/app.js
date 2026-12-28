@@ -3057,7 +3057,7 @@
     var likeLabel = container.getAttribute('data-label-like') || 'Like';
     var actionLabel = container.getAttribute('data-label-action') || 'Comment action';
 
-    $$('textarea.el-textarea__inner', mount).forEach(function (ta) {
+    $$('textarea.tk-textarea__inner, textarea.el-textarea__inner', mount).forEach(function (ta) {
       if (!ta.getAttribute('aria-label') && !ta.getAttribute('aria-labelledby')) {
         var ph = (ta.getAttribute('placeholder') || '').trim();
         ta.setAttribute('aria-label', ph || inputLabel);
@@ -3130,14 +3130,17 @@
     }
   }
 
-  function loadTwikooScript(cdn) {
+  function loadTwikooScript(cdn, envId) {
     if (window.twikoo) return Promise.resolve(window.twikoo);
     if (twikooPromise) return twikooPromise;
 
+    var isHttpEnv = /^https?:\/\//i.test(String(envId || '').trim());
+    var bundle = isHttpEnv ? 'twikoo.min.js' : 'twikoo.all.min.js';
     var sources = [
       cdn,
-      'https://cdn.jsdelivr.net/npm/twikoo@1.6.44/dist/twikoo.all.min.js',
-      'https://cdn.staticfile.org/twikoo/1.6.44/twikoo.all.min.js'
+      'https://cdn.jsdelivr.net/npm/twikoo@2.0.23/dist/' + bundle,
+      'https://s4.zstatic.net/ajax/libs/twikoo/2.0.23/' + bundle,
+      'https://unpkg.com/twikoo@2.0.23/dist/' + bundle
     ].filter(Boolean);
 
     twikooPromise = new Promise(function (resolve, reject) {
@@ -3216,7 +3219,7 @@
       var countEl = $('[data-comment-count]');
       var countWrap = $('[data-comment-count-wrap]');
 
-      loadTwikooScript(container.getAttribute('data-cdn'))
+      loadTwikooScript(container.getAttribute('data-cdn'), envId)
         .then(function (twikoo) {
           if (!isActiveSession()) return;
           observeVisitorCount();
