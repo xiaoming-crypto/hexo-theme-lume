@@ -2484,6 +2484,12 @@
 
   var FOCUS_KEY = 'lume-reading-focus';
   var focusAnimTimer = 0;
+  var singleColQuery = window.matchMedia ? window.matchMedia('(max-width: 900px)') : null;
+  var focusMediaBound = false;
+
+  function isSingleColumnPost() {
+    return !!(singleColQuery && singleColQuery.matches) || !$('.post-aside');
+  }
 
   function readFocusPref() {
     try {
@@ -2548,9 +2554,28 @@
       return;
     }
 
-    applyReadingFocus(btn, readFocusPref(), false);
+    if (singleColQuery && !focusMediaBound) {
+      focusMediaBound = true;
+      var syncFocusForViewport = function () {
+        var currentBtn = $('[data-reading-focus]');
+        if (!currentBtn) return;
+        if (singleColQuery.matches || !$('.post-aside')) {
+          applyReadingFocus(currentBtn, false, false);
+        } else if (readFocusPref()) {
+          applyReadingFocus(currentBtn, true, false);
+        }
+      };
+      if (typeof singleColQuery.addEventListener === 'function') {
+        singleColQuery.addEventListener('change', syncFocusForViewport);
+      } else if (typeof singleColQuery.addListener === 'function') {
+        singleColQuery.addListener(syncFocusForViewport);
+      }
+    }
+
+    applyReadingFocus(btn, !isSingleColumnPost() && readFocusPref(), false);
 
     btn.addEventListener('click', function () {
+      if (isSingleColumnPost()) return;
       var next = !root.classList.contains('is-reading-focus');
       var F = fluid();
       if (F) F.haptic('tap');
@@ -3294,6 +3319,51 @@
       commentsObserver.observe(container);
     } else {
       run();
+    }
+  }
+
+  var adsenseObserver = null;
+
+  function cleanupAdSense() {
+    if (adsenseObserver) {
+      adsenseObserver.disconnect();
+      adsenseObserver = null;
+    }
+  }
+
+  function initAdSense() {
+    cleanupAdSense();
+    var wrappers = $$('[data-post-sponsor]');
+    if (!wrappers.length) return;
+
+    function pushAd(wrapper) {
+      var ins = $('ins.adsbygoogle', wrapper);
+      if (!ins || ins.getAttribute('data-ad-pushed') === '1') return;
+      if (ins.getAttribute('data-adsbygoogle-status')) return;
+      ins.setAttribute('data-ad-pushed', '1');
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      } catch (error) {
+        /* keep container intact */
+      }
+    }
+
+    if ('IntersectionObserver' in window) {
+      adsenseObserver = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            if (adsenseObserver) adsenseObserver.unobserve(entry.target);
+            pushAd(entry.target);
+          });
+        },
+        { rootMargin: '240px 0px' }
+      );
+      wrappers.forEach(function (wrapper) {
+        adsenseObserver.observe(wrapper);
+      });
+    } else {
+      wrappers.forEach(pushAd);
     }
   }
 
@@ -4195,6 +4265,7 @@
     closeSearchNow(true);
     closeLightbox(0, 0, true);
     tocDrawerApi.close(true);
+    closeMenu(true);
     cleanupComments();
     var seq = ++navSeq;
     if (navController) {
@@ -4526,11 +4597,11 @@
       }
       if (reduceMotion) {
         panel.style.visibility = '';
-        panel.style.transform = '';
-        panel.style.opacity = '';
       } else {
         panel.style.visibility = 'hidden';
       }
+      panel.style.transform = '';
+      panel.style.opacity = '';
       if (scrim) {
         scrim.hidden = true;
         scrim.setAttribute('aria-hidden', 'true');
@@ -4633,7 +4704,8 @@
     }
 
     menuApi.close = function (immediate) {
-      if (menuState.open || body.classList.contains('menu-open')) {
+      var stillVisible = (scrim && !scrim.hidden) || panel.style.visibility === 'visible';
+      if (immediate ? (menuState.open || body.classList.contains('menu-open') || stillVisible) : (menuState.open || body.classList.contains('menu-open'))) {
         set(false, { immediate: !!immediate });
       }
     };
@@ -4649,7 +4721,11 @@
     }
 
     panel.addEventListener('click', function (event) {
-      if (event.target.closest('a') || event.target.closest('[data-menu-close]')) set(false);
+      if (event.target.closest('[data-random-post]')) {
+        set(false, { immediate: true });
+      } else if (event.target.closest('a') || event.target.closest('[data-menu-close]')) {
+        set(false);
+      }
     });
 
     if (F) {
@@ -4768,6 +4844,7 @@
     initTOC();
     initScrollBlur(document.getElementById('main') || document);
     initComments();
+    initAdSense();
     refreshScrollTargets();
     if (!options.skipNav) syncNav();
     updateScroll();
@@ -4946,6 +5023,7 @@
       initAmbientPause();
       initScrollBlur(document);
       initComments();
+      initAdSense();
       window.setTimeout(slice4, 24);
     };
 

@@ -91,6 +91,7 @@ post:
   commentLike: 点赞
   commentAction: 评论操作
   outdatedNotice: 本文最后更新于 {days} 天前（{date}），文中部分内容或环境版本可能已发生变化，请结合实际情况参考。
+  ad: 广告
 
 reward:
   title: 请我喝杯咖啡

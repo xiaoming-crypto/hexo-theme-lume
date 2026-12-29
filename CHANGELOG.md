@@ -2,6 +2,15 @@
 
 Lume 的版本号按里程碑与功能演进递增。第一个公开版本为 `0.13.0`。
 
+## 2.1.3 — 2026-12-29
+
+新增克制单槽位 Google AdSense 支持，并修复单栏目录按钮、专注模式、代码块中文字体与移动端抽屉跳转残影：
+
+- **Google AdSense 克制单槽位集成**：新增 `adsense` 配置项（默认关闭）、[layout/_partial/head.ejs](layout/_partial/head.ejs) 审核 `<meta>` 与可索引页异步脚本、[layout/_partial/adsense.ejs](layout/_partial/adsense.ejs) 文末极简卡片槽位（位于延伸阅读与评论区之间，支持单篇 `ads: false` 关闭、专注模式保持可见、未填充/打印自动隐藏），以及 [source/js/app.js](source/js/app.js) 中 PJAX 安全的 `IntersectionObserver` 懒加载 `initAdSense()`。
+- **单栏目录按钮与专注模式适配**：修复 [source/css/lume.css](source/css/lume.css) 中 `lume-ext.css` 异步加载覆盖 `<= 900px` 规则导致单栏默认隐藏右下角目录按钮（`.toc-fab`）的问题；无侧栏目录的文章及 `<= 900px` 单栏视口自动隐藏专注阅读按钮并同步退出 `is-reading-focus`。
+- **代码块中文排印优化**：为 `--font-mono` 补齐无衬线中文字体回退栈（避免 Windows 回退宋体），并将代码注释调整为正体显示。
+- **移动端菜单「随便逛逛」残影修复**：`navigateTo()` 与抽屉内 `[data-random-post]` 强制立即关闭菜单并彻底清理内联 `transform`/`opacity` 与遮罩层，消除 PJAX / View Transitions 跳转时的半透明抽屉残影。
+
 ## 2.1.2 — 2026-12-29
 
 升级内置 Twikoo 评论前端至 `2.0.23`，优化 CDN 回退与 Twikoo 2.x 兼容性：

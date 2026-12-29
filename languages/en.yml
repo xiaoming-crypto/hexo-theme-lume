@@ -91,6 +91,7 @@ post:
   commentLike: Like
   commentAction: Comment action
   outdatedNotice: Last updated {days} days ago ({date}). Some details or versions may be outdated.
+  ad: Advertisement
 
 reward:
   title: Buy me a coffee

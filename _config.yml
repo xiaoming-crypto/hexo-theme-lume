@@ -223,6 +223,16 @@ comments:
     count: true
     visitor: false
 
+# Google AdSense（克制单槽位，默认关闭）
+adsense:
+  enable: false
+  # 发布商 ID，例如 "ca-pub-xxxxxxxxxxxxxxxx"
+  client: ""
+  # 审核通过后填入文末展示广告单元 Slot ID；留空时仅输出 <meta> 与 <head> 验证脚本，不渲染广告位容器
+  postSlot: ""
+  # 广告位格式：horizontal（推荐，克制横幅）| auto | autorelaxed
+  format: "horizontal"
+
 # 动效开关。无论开关如何，prefers-reduced-motion 始终优先。
 motion:
   pageTransitions: true

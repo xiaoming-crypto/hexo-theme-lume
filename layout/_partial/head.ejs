@@ -243,4 +243,15 @@
 <% if (theme.manifest) { %><link rel="manifest" href="<%= url_for(theme.manifest) %>"><% } %>
 <% if (theme.rss) { %><link rel="alternate" type="application/atom+xml" title="<%= config.title %>" href="<%= url_for(theme.rss) %>"><% } %>
 
+<%
+  const adsense = theme.adsense || {};
+  const adsenseClient = adsense.enable && adsense.client ? String(adsense.client).trim() : '';
+%>
+<% if (adsenseClient) { %>
+<meta name="google-adsense-account" content="<%= adsenseClient %>">
+<% if (!isNoindex) { %>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=<%= encodeURIComponent(adsenseClient) %>" crossorigin="anonymous"></script>
+<% } %>
+<% } %>
+
 <script data-managed-meta type="application/ld+json"><%- JSON.stringify(graph).replace(/<\//g, '<\\/') %></script>

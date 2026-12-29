@@ -70,9 +70,11 @@
         <button class="post-meta__action post-share-btn" type="button" data-copy-link aria-label="<%= __('action.copyLink') %>">
           <%- lume_icon('link') %><span data-copy-link-label><%= __('action.copyLink') %></span>
         </button>
+        <% if (tocHTML) { %>
         <button class="post-meta__action post-focus-btn" type="button" data-reading-focus aria-pressed="false" aria-label="<%= __('action.focusMode') %>">
           <span class="post-focus-btn__icons" aria-hidden="true"><%- lume_icon('expand', 'post-focus-btn__ico-on') %><%- lume_icon('shrink', 'post-focus-btn__ico-off') %></span><span data-reading-focus-label><%= __('action.focusMode') %></span>
         </button>
+        <% } %>
       </div>
     </div>
   </header>
@@ -229,6 +231,8 @@
         </div>
       </section>
       <% } %>
+
+      <%- partial('_partial/adsense') %>
 
       <%- partial('_partial/comments') %>
     </div>

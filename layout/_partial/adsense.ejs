@@ -1,0 +1,21 @@
+<%
+  const adsense = theme.adsense || {};
+  const client = adsense.enable && adsense.client ? String(adsense.client).trim() : '';
+  const slot = adsense.postSlot ? String(adsense.postSlot).trim() : '';
+  const pageObj = (typeof page !== 'undefined' && page) ? page : {};
+  const allowAds = pageObj.ads !== false;
+  const format = adsense.format ? String(adsense.format).trim() : 'horizontal';
+%>
+<% if (client && slot && allowAds) { %>
+<aside class="post-sponsor" data-post-sponsor aria-labelledby="post-sponsor-label">
+  <span class="post-sponsor__label" id="post-sponsor-label"><%= __('post.ad') %></span>
+  <div class="post-sponsor__slot">
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="<%= client %>"
+         data-ad-slot="<%= slot %>"
+         data-ad-format="<%= format %>"
+         data-full-width-responsive="true"></ins>
+  </div>
+</aside>
+<% } %>
