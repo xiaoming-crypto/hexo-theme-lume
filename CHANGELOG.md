@@ -2,6 +2,13 @@
 
 Lume 的版本号按里程碑与功能演进递增。第一个公开版本为 `0.13.0`。
 
+## 2.1.4 — 2026-12-31
+
+修复提示框标题对齐与短页面页脚悬空问题，并优化 404 页面垂直居中布局：
+
+- **Callout 提示框图标与标题对齐修复**：[scripts/filters.js](scripts/filters.js) 将提示框标题标签由 `<p class="callout__label">` 改为 `<div class="callout__label">`，避免命中 `.post-body p` 段落间距；[source/css/lume.css](source/css/lume.css) 同步提升 `.callout .callout__label` 选择器权重并补齐 `line-height: 1.3`，彻底解决图标偏下与标题下方留白过大问题。
+- **全站粘底页脚（Sticky Footer）与 404 垂直居中**：为 `body` 启用纵向 Flex 布局与 `min-height: 100vh / 100dvh`，`#main` 设置 `flex: 1 0 auto; width: 100%`，`.site-header` 与 `.site-footer` 设置 `flex-shrink: 0`，彻底修复 404、短标签页、短分类页、单月归档及短独立页中页脚悬在屏幕中间的问题；同时在 `lume-pages.css` 为 `body.layout-404` 启用主内容区垂直居中并复位 `@media print` 下的 `body` 高度，防止打印产生多余空白页。
+
 ## 2.1.3 — 2026-12-29
 
 新增克制单槽位 Google AdSense 支持，并修复单栏目录按钮、专注模式、代码块中文字体与移动端抽屉跳转残影：

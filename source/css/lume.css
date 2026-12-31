@@ -176,6 +176,10 @@ html {
 }
 
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
   margin: 0;
   font-family: var(--font-body);
   font-size: 100%;
@@ -415,6 +419,8 @@ h4 {
 
 /* 03. Layout Shell -------------------------------------------- */
 #main {
+  flex: 1 0 auto;
+  width: 100%;
   position: relative;
   z-index: 1;
   outline: none;
@@ -443,6 +449,7 @@ h4 {
 }
 
 .site-header {
+  flex-shrink: 0;
   position: sticky;
   top: 0;
   z-index: 60;
@@ -2591,11 +2598,12 @@ html[data-theme="dark"] .post-body {
   font-size: 16px;
 }
 
-.callout__label {
+.callout .callout__label {
   margin: 0;
   font-family: var(--font-head);
   font-size: 13px;
   font-weight: 650;
+  line-height: 1.3;
   letter-spacing: 0.01em;
   text-transform: none;
   color: var(--c, var(--accent-text));
@@ -5318,12 +5326,29 @@ html[data-theme="dark"] .about__block {
 
 /* @split: pages */
 /* 404 Page */
+body.layout-404 #main {
+  display: flex;
+  flex-direction: column;
+}
+
+body.layout-404 #main > .page {
+  flex: 1 0 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+body.layout-404 .site-footer {
+  margin-top: 0;
+}
+
 .not-found {
   display: grid;
   justify-items: center;
   text-align: center;
-  padding-top: clamp(72px, 12vw, 132px);
-  padding-bottom: clamp(72px, 12vw, 120px);
+  padding-top: clamp(48px, 8vw, 88px);
+  padding-bottom: clamp(48px, 8vw, 88px);
 }
 
 .not-found__code {
@@ -5365,6 +5390,7 @@ html[data-theme="dark"] .about__block {
 
 /* Footer */
 .site-footer {
+  flex-shrink: 0;
   position: relative;
   z-index: 2;
   margin-top: clamp(44px, 5.5vw, 72px);
@@ -9483,6 +9509,8 @@ html.is-reading-focus .toc-fab:not([hidden]) {
     max-height: none !important;
   }
   body {
+    display: block;
+    min-height: 0;
     background: #fff;
     color: #111;
   }

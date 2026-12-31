@@ -187,7 +187,7 @@ function renderCallouts(content) {
     return (
       `<aside class="callout callout--${key.toLowerCase()}" role="note">` +
       `${icon}` +
-      `<p class="callout__label">${item.label}</p>` +
+      `<div class="callout__label">${item.label}</div>` +
       `<div class="callout__body">${bodyInner}</div>` +
       '</aside>'
     );
